@@ -474,16 +474,39 @@ function stepDrill(art,n){
   if(!terms.length)return null;
   var earlier=[];steps.slice(0,n).forEach(function(s){(s._words||[]).forEach(function(v){if(terms.indexOf(v)<0&&earlier.indexOf(v)<0)earlier.push(v)})});
   var d=document.createElement("div");d.className="sdwrap";var topic=CUR,tid=CUR.id;
-  var ORDER=earlier.length?["mc","hc","all"]:["mc","hc"],WORDS={mc:terms,hc:terms,all:earlier.concat(terms)};
+  var ORDER=earlier.length?["mc","hc","all"]:["mc","hc"],WORDS={mc:round("mc",terms,earlier),hc:round("hc",terms,earlier),all:round("all",earlier.concat(terms),[])};
   var NAME={mc:"Choose",hc:"🔥 Hardcore",all:"🔥 All words so far"};
   art._need=drillKey(tid,n,ORDER[ORDER.length-1]);
+  /* A round asks at least 20 questions when it can: the main words twice, then earlier words, then more repeats
+     (no word more than 5 times). Each question is a copy with its own progress key. */
+  function round(m,main,extra){
+    var out=[],count={},MIN=20;
+    function add(v){var c=count[v[1]]||0;if(c>=5)return false;var q=v.slice();q.k=wordKey(m,v)+(c?"#"+c:"");count[v[1]]=c+1;out.push(q);return true}
+    main.forEach(add);
+    main.forEach(function(v){if(out.length<MIN)add(v)});
+    extra.slice().reverse().forEach(function(v){if(out.length<MIN)add(v)});
+    var pool=main.concat(extra),more=true;
+    while(more&&out.length<MIN){more=false;pool.forEach(function(v){if(out.length<MIN&&add(v))more=true})}
+    return out;
+  }
+  /* shuffle, never the same word twice in a row when that is possible */
+  function spread(a){
+    var left=shuffle(a),out=[],prev=null;
+    while(left.length){
+      var n={};left.forEach(function(q){n[q[1]]=(n[q[1]]||0)+1});
+      var i=left.findIndex(function(q){return q[1]!==prev&&n[q[1]]*2>left.length});
+      if(i<0)i=left.findIndex(function(q){return q[1]!==prev});
+      var q=left.splice(Math.max(0,i),1)[0];out.push(q);prev=q[1];
+    }
+    return out;
+  }
   function passed(m){return !!(tp(tid).done[n]||S.games[drillKey(tid,n,m)])}
   function unlocked(m){var i=ORDER.indexOf(m);return i<1||passed(m)||passed(ORDER[i-1])}
   function wordKey(m,v){return drillKey(tid,n,m)+"|"+v[1]}
-  function todo(m){return passed(m)?WORDS[m].slice():WORDS[m].filter(function(v){return !S.games[wordKey(m,v)]})}
+  function todo(m){return passed(m)?WORDS[m].slice():WORDS[m].filter(function(v){return !S.games[v.k]})}
   function clear(m,v,left){
     if(passed(m))return;
-    S.games[wordKey(m,v)]=1;
+    S.games[v.k]=1;
     if(left)save();else finish(m);
   }
   function finish(m){
@@ -492,7 +515,7 @@ function stepDrill(art,n){
     if(m===ORDER[ORDER.length-1]&&d.isConnected){confetti();toast("Quick drill complete. Next step unlocked! 🔓",true)}
     if(CUR===topic&&steps[n]===art&&$(".bitebar",art)&&curStepN()===n){drawBites(n);rail()}
   }
-  d.innerHTML='<h3>🎯 Quick drill: words from this step</h3><p style="font-size:.92rem;margin:0 0 8px">'+terms.length+(terms.length>1?' words':' word')+'. Clear '+(ORDER.length===3?'all three rounds':'both rounds')+', every word right, to unlock the next step.'+(ORDER.length===3?' The last round has '+WORDS.all.length+' words: this step and the earlier ones.':'')+' Flashcards are extra practice.</p><div class="row sdtabs">'+ORDER.map(function(m){return '<button class="ghost" data-sm="'+m+'"></button>'}).join("")+'<button class="ghost" data-sm="fc">Flashcards</button></div><div class="sdarea"></div>';
+  d.innerHTML='<h3>🎯 Quick drill: words from this step</h3><p style="font-size:.92rem;margin:0 0 8px">'+terms.length+(terms.length>1?' new words':' new word')+', '+WORDS.mc.length+' questions a round (words repeat). Clear '+(ORDER.length===3?'all three rounds':'both rounds')+', every question right, to unlock the next step.'+(ORDER.length===3?' The last round has '+WORDS.all.length+' questions: this step and the earlier ones.':'')+' Flashcards are extra practice.</p><div class="row sdtabs">'+ORDER.map(function(m){return '<button class="ghost" data-sm="'+m+'"></button>'}).join("")+'<button class="ghost" data-sm="fc">Flashcards</button></div><div class="sdarea"></div>';
   var area=$(".sdarea",d),mode="mc",C=null,F=null,H=null;
   function tabs(cur){
     $$("[data-sm]",$(".sdtabs",d)).forEach(function(b){var m=b.getAttribute("data-sm");b.setAttribute("aria-pressed",m===cur?"true":"false");
@@ -503,22 +526,24 @@ function stepDrill(art,n){
     /* a round can end up with nothing left (merged from two devices, or the lesson changed): count it as cleared */
     finish(m);
     var nx=nextStage(m);
-    area.innerHTML='<div class="fb good"><b>✓ '+NAME[m]+' cleared: '+(WORDS[m].length>1?'all '+WORDS[m].length+' words':'the word')+'.</b>'+(extra||'')+(nx?'':'<br>Quick drill complete.')+'</div><div class="row" style="margin-top:10px">'+(nx?'<button class="btn" data-sm="'+nx+'">Next: '+NAME[nx]+' →</button>':'')+'<button class="btn sec" data-sm="'+m+'">Practise again</button></div>';
+    area.innerHTML='<div class="fb good"><b>✓ '+NAME[m]+' cleared: '+(WORDS[m].length>1?'all '+WORDS[m].length+' questions':'the question')+'.</b>'+(extra||'')+(nx?'':'<br>Quick drill complete.')+'</div><div class="row" style="margin-top:10px">'+(nx?'<button class="btn" data-sm="'+nx+'">Next: '+NAME[nx]+' →</button>':'')+'<button class="btn sec" data-sm="'+m+'">Practise again</button></div>';
   }
   function open(m){
     if(m==="fc"){fc();return}
     if(!unlocked(m))return;
     mode=m;
-    if(m==="mc"){C={deck:shuffle(todo(m))};mcDraw()}
-    else{H={m:m,deck:shuffle(todo(m)),score:0,miss:[]};H.n=H.deck.length;hcDraw()}
+    if(m==="mc"){C={deck:spread(todo(m))};mcDraw()}
+    else{H={m:m,deck:spread(todo(m)),score:0,miss:[]};H.n=H.deck.length;hcDraw()}
     tabs(m);
   }
   function mcDraw(){
     if(!C.deck.length){doneBox("mc");return}
     var v=C.deck[0];
-    var others=terms.filter(function(x){return x!==v&&x[2]!==v[2]&&!topic.VCON.some(function(g){return g.indexOf(x[1])>=0&&g.indexOf(v[1])>=0})});
+    var own=terms.some(function(x){return x[1]===v[1]});
+    var others=(own?terms:terms.concat(earlier)).filter(function(x){return x[1]!==v[1]&&x[2]!==v[2]&&!topic.VCON.some(function(g){return g.indexOf(x[1])>=0&&g.indexOf(v[1])>=0})});
     /* extra wrong choices come only from words already taught in earlier steps, never from later ones */
-    if(others.length<3)others=others.concat(shuffle(earlier.filter(function(x){return x[2]!==v[2]&&!topic.VCON.some(function(g){return g.indexOf(x[1])>=0&&g.indexOf(v[1])>=0})})).slice(0,3-others.length));
+    if(!own)others=shuffle(others);
+    else if(others.length<3)others=others.concat(shuffle(earlier.filter(function(x){return x[2]!==v[2]&&!topic.VCON.some(function(g){return g.indexOf(x[1])>=0&&g.indexOf(v[1])>=0})})).slice(0,3-others.length));
     C.opts=shuffle([v].concat(shuffle(others).slice(0,3)));C.answered=false;
     area.innerHTML='<p style="font-size:.88rem;color:var(--mute)">Read the meaning, tap the word. <b>'+C.deck.length+'</b> left.</p><p class="qtext">'+esc(v[2])+'</p><div class="opts">'+C.opts.map(function(o,k){return '<button class="opt" data-mck="'+k+'">'+esc(o[1])+'</button>'}).join("")+'</div><div class="fb" hidden></div>';
   }
@@ -539,7 +564,7 @@ function stepDrill(art,n){
       (F.flip?'<div class="row" style="margin-top:8px"><button class="btn sec" data-fcno>↺ Again</button><button class="btn" data-fcyes>✓ I knew it</button></div>':'');
   }
   function hcDraw(){
-    if(!H.deck.length){if(H.n)xp(H.score*2+5,"hardcore");doneBox(H.m,H.n?'<br>'+H.score+' / '+H.n+' right first time.'+(H.miss.length?' Practise: '+H.miss.map(function(v){return '<b>'+esc(v[1])+'</b>'}).join(", "):''):'');return}
+    if(!H.deck.length){if(H.n)xp(H.score*2+5,"hardcore");doneBox(H.m,H.n?'<br>'+H.score+' / '+H.n+' right first time.'+(H.miss.length?' Practise: '+H.miss.map(function(v){return '<b>'+esc(v[1])+'</b>'}).filter(function(x,i,a){return a.indexOf(x)===i}).join(", "):''):'');return}
     var v=H.deck[0];
     area.innerHTML='<p style="font-size:.88rem;color:var(--mute)">'+NAME[H.m]+' · <b>'+H.deck.length+'</b> left · no options, no hints. Type the word.</p><p class="qtext">'+esc(v[2])+'</p><div class="typein"><input class="hcin" autocomplete="off" autocapitalize="off" spellcheck="false" placeholder="Type the term…" aria-label="Your answer"><button class="btn" data-hcok>Check</button></div><div class="fb" hidden></div>';
     var inp=$(".hcin",area);inp.focus({preventScroll:true});
