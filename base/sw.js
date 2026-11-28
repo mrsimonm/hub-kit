@@ -3,7 +3,7 @@
 // so new lectures show up without touching the service worker; the saved copy is used offline.
 const V = "new-hub-v1";
 const SHELL = [
-  "./", "./index.html", "./app.js", "./lib/lecture-lib.js", "./lib/path.js", "./lib/cat.js", "./lib/tickall.js",
+  "./", "./index.html", "./app.js", "./lib/lecture-lib.js", "./lib/path.js", "./lib/cat.js", "./lib/focus.js", "./lib/tickall.js",
   "./lib/firebase-config.js", "./lib/firebase-sync.js",
   "./courses/example/course.json", "./manifest.webmanifest", "./icon-192.png", "./icon-512.png"
 ];

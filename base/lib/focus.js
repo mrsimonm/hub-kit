@@ -1,0 +1,120 @@
+/* Focus timer: a bar fixed to the bottom of every hub page.
+   Row 1 "Now": counts up while running, goes back to 0 on every pause.
+   Row 2 "Today": the day's total focus time, including the running session.
+   Each pause adds the session to today's total. Stored in localStorage under one key,
+   so every hub on this device shares the same timer and totals. Storage is per device. */
+(function () {
+  "use strict";
+  var KEY = "hubkit.focus.v1";
+  var st = { days: {}, running: false, startedAt: 0 };
+  var nowEl = null, dayEl = null, btn = null;
+
+  function pad(n) { return (n < 10 ? "0" : "") + n; }
+  function dayKey(t) { var d = new Date(t); return d.getFullYear() + "-" + (d.getMonth() + 1) + "-" + d.getDate(); }
+  function fmt(ms) {
+    var s = Math.max(0, Math.floor(ms / 1000));
+    return pad(Math.floor(s / 3600)) + ":" + pad(Math.floor((s % 3600) / 60)) + ":" + pad(s % 60);
+  }
+
+  function load() {
+    try {
+      var s = JSON.parse(localStorage.getItem(KEY) || "null");
+      if (s && typeof s === "object") {
+        st.days = s.days && typeof s.days === "object" ? s.days : {};
+        st.running = !!s.running && !!s.startedAt;
+        st.startedAt = st.running ? +s.startedAt : 0;
+      }
+    } catch (e) {}
+  }
+  function save() { try { localStorage.setItem(KEY, JSON.stringify(st)); } catch (e) {} }
+  function addTo(t, ms) { if (ms > 0) { var k = dayKey(t); st.days[k] = (st.days[k] || 0) + ms; } }
+
+  /* A running session that crosses midnight is split, so each day keeps its own share. */
+  function roll(t) {
+    var changed = false;
+    while (st.running) {
+      var next = new Date(st.startedAt);
+      next.setHours(24, 0, 0, 0);
+      if (t < next.getTime()) break;
+      addTo(st.startedAt, next.getTime() - st.startedAt);
+      st.startedAt = next.getTime();
+      changed = true;
+    }
+    return changed;
+  }
+
+  function start() {
+    st.running = true;
+    st.startedAt = Date.now();
+    save();
+    render();
+  }
+  function pause() {
+    var t = Date.now();
+    roll(t);
+    addTo(st.startedAt, t - st.startedAt);
+    st.running = false;
+    st.startedAt = 0;
+    save();
+    render();
+  }
+
+  function render() {
+    if (!nowEl) return;
+    var t = Date.now();
+    if (roll(t)) save();
+    var current = st.running ? t - st.startedAt : 0;
+    var today = (st.days[dayKey(t)] || 0) + current;
+    nowEl.textContent = fmt(current);
+    dayEl.textContent = fmt(today);
+    btn.textContent = st.running ? "⏸ Pause" : "▶ Start";
+    btn.setAttribute("aria-pressed", st.running ? "true" : "false");
+  }
+
+  function build() {
+    var css = [
+      ".fb{position:fixed;left:0;right:0;bottom:0;z-index:40;background:var(--card,#FFFFFF);color:var(--ink,#16212A);border-top:1px solid var(--line,#D6DEE2);box-shadow:0 -4px 14px rgba(0,0,0,.08);padding:8px 16px calc(8px + env(safe-area-inset-bottom));font:600 16px/1.3 var(--font-b,system-ui,sans-serif)}",
+      ".fb-in{max-width:880px;margin:0 auto;display:grid;grid-template-columns:1fr auto;gap:4px 12px;align-items:center}",
+      ".fb-row{display:flex;align-items:baseline;justify-content:space-between;gap:10px;min-width:0}",
+      ".fb-lab{color:var(--mute,#566673);font-size:.78rem;text-transform:uppercase;letter-spacing:.06em}",
+      ".fb-time{font-family:var(--font-m,ui-monospace,Menlo,monospace);font-variant-numeric:tabular-nums;font-size:1.1rem;font-weight:700}",
+      ".fb-day .fb-time{font-size:.95rem;color:var(--mute,#566673)}",
+      ".fb-btn{grid-column:2;grid-row:1 / span 2;border:0;border-radius:10px;padding:10px 14px;font:inherit;font-weight:700;background:var(--acc,#2F5D73);color:var(--acc-ink,#FFFFFF);cursor:pointer;min-width:104px}",
+      ".fb-btn[aria-pressed=true]{background:var(--soft,#E7ECEE);color:var(--ink,#16212A);border:1px solid var(--line,#D6DEE2)}",
+      ".fb-btn:focus-visible{outline:3px solid var(--acc,#2F5D73);outline-offset:2px}",
+      "body.fb-on{padding-bottom:calc(84px + env(safe-area-inset-bottom))}"
+    ].join("");
+    var style = document.createElement("style");
+    style.textContent = css;
+    document.head.appendChild(style);
+
+    var bar = document.createElement("div");
+    bar.className = "fb";
+    bar.setAttribute("role", "region");
+    bar.setAttribute("aria-label", "Focus timer");
+    bar.innerHTML =
+      '<div class="fb-in">' +
+        '<div class="fb-row"><span class="fb-lab">Now</span><b class="fb-time" id="fbNow">00:00:00</b></div>' +
+        '<div class="fb-row fb-day"><span class="fb-lab">Today</span><b class="fb-time" id="fbDay">00:00:00</b></div>' +
+        '<button type="button" class="fb-btn" id="fbBtn" aria-pressed="false">▶ Start</button>' +
+      '</div>';
+    document.body.appendChild(bar);
+    document.body.classList.add("fb-on");
+    nowEl = document.getElementById("fbNow");
+    dayEl = document.getElementById("fbDay");
+    btn = document.getElementById("fbBtn");
+    btn.addEventListener("click", function () { if (st.running) pause(); else start(); });
+  }
+
+  function boot() {
+    load();
+    build();
+    render();
+    setInterval(render, 1000);
+    document.addEventListener("visibilitychange", render);
+    window.addEventListener("storage", function (e) { if (e.key === KEY) { load(); render(); } });
+  }
+
+  if (document.body) boot();
+  else document.addEventListener("DOMContentLoaded", boot);
+})();

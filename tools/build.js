@@ -158,7 +158,7 @@ function showDiff(rel, have, want) {
    index.html: only the text between the ENGINE:BEGIN <name> / ENGINE:END <name> marker lines is replaced. */
 const ENGINE = path.join(KIT, "engine");
 const ENGINE_HEADER = "Generated from hub-kit/engine, edit there (then run: node ~/Projects/hub-kit/tools/build.js engines).";
-const ENGINE_CORE = ["app.js", "lib/lecture-lib.js", "lib/cat.js", "lib/firebase-sync.js", "tools/validate.js"];
+const ENGINE_CORE = ["app.js", "lib/lecture-lib.js", "lib/cat.js", "lib/focus.js", "lib/firebase-sync.js", "tools/validate.js"];
 const ENGINE_MODULES = { path: ["lib/path.js"], apply: ["lib/apply.js"], formulas: ["lib/formulas.js"], tickall: ["lib/tickall.js"] };
 const ENGINE_REGIONS = ["head", "css", "body", "scripts", "boot"];
 const HTML_KEYS = ["BRAND_T", "BRAND_S", "EXAM_H1", "EXAM_LEDE", "EXAM_BTN", "EXAM_NOTE", "SHEET_LEDE"];
@@ -215,6 +215,7 @@ function engineScripts(modules) {
     ...(has("path") ? [s("lib/path.js")] : []),
     s("app.js"),
     s("lib/cat.js"),
+    s("lib/focus.js"),
     ...(has("tickall") ? [s("lib/tickall.js")] : [])
   ].join("\n");
 }
