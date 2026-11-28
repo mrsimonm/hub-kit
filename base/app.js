@@ -503,11 +503,11 @@ function stepDrill(art,n){
   function passed(m){return !!(tp(tid).done[n]||S.games[drillKey(tid,n,m)])}
   function unlocked(m){var i=ORDER.indexOf(m);return i<1||passed(m)||passed(ORDER[i-1])}
   function wordKey(m,v){return drillKey(tid,n,m)+"|"+v[1]}
-  function todo(m){return passed(m)?WORDS[m].slice():WORDS[m].filter(function(v){return !S.games[v.k]})}
+  function todo(m){return m!=="mc"||passed(m)?WORDS[m].slice():WORDS[m].filter(function(v){return !S.games[v.k]})}
   function clear(m,v,left){
     if(passed(m))return;
-    S.games[v.k]=1;
-    if(left)save();else finish(m);
+    if(m==="mc")S.games[v.k]=1;
+    if(!left)finish(m);else if(m==="mc")save();
   }
   function finish(m){
     if(passed(m))return;
@@ -533,7 +533,7 @@ function stepDrill(art,n){
     if(!unlocked(m))return;
     mode=m;
     if(m==="mc"){C={deck:spread(todo(m))};mcDraw()}
-    else{H={m:m,deck:spread(todo(m)),score:0,miss:[]};H.n=H.deck.length;hcDraw()}
+    else{H={m:m,deck:spread(todo(m))};H.n=H.deck.length;hcDraw()}
     tabs(m);
   }
   function mcDraw(){
@@ -564,15 +564,16 @@ function stepDrill(art,n){
       (F.flip?'<div class="row" style="margin-top:8px"><button class="btn sec" data-fcno>↺ Again</button><button class="btn" data-fcyes>✓ I knew it</button></div>':'');
   }
   function hcDraw(){
-    if(!H.deck.length){if(H.n)xp(H.score*2+5,"hardcore");doneBox(H.m,H.n?'<br>'+H.score+' / '+H.n+' right first time.'+(H.miss.length?' Practise: '+H.miss.map(function(v){return '<b>'+esc(v[1])+'</b>'}).filter(function(x,i,a){return a.indexOf(x)===i}).join(", "):''):'');return}
+    if(H.again)H={m:H.m,deck:spread(WORDS[H.m].slice()),n:WORDS[H.m].length};
+    if(!H.deck.length){if(H.n)xp(H.n*2+5,"hardcore");doneBox(H.m,H.n?'<br>No mistakes. 🔥':'');return}
     var v=H.deck[0];
-    area.innerHTML='<p style="font-size:.88rem;color:var(--mute)">'+NAME[H.m]+' · <b>'+H.deck.length+'</b> left · no options, no hints. Type the word.</p><p class="qtext">'+esc(v[2])+'</p><div class="typein"><input class="hcin" autocomplete="off" autocapitalize="off" spellcheck="false" placeholder="Type the term…" aria-label="Your answer"><button class="btn" data-hcok>Check</button></div><div class="fb" hidden></div>';
+    area.innerHTML='<p style="font-size:.88rem;color:var(--mute)">'+NAME[H.m]+' · <b>'+H.deck.length+'</b> left · no options, no hints. Type the word. One mistake starts over.</p><p class="qtext">'+esc(v[2])+'</p><div class="typein"><input class="hcin" autocomplete="off" autocapitalize="off" spellcheck="false" placeholder="Type the term…" aria-label="Your answer"><button class="btn" data-hcok>Check</button></div><div class="fb" hidden></div>';
     var inp=$(".hcin",area);inp.focus({preventScroll:true});
   }
   function hcCheck(){var inp=$(".hcin",area);if(!inp||inp.disabled||!inp.value.trim())return;var v=H.deck[0],r=mTypedOk(inp.value,v[1]),fb=$(".fb",area);inp.disabled=true;$("[data-hcok]",area).disabled=true;fb.hidden=false;
-    if(r){H.deck.shift();if(H.miss.indexOf(v)<0)H.score++;xp(3);fx(fb,"pop");fb.className="fb good";fb.innerHTML="<b>✓ "+(r===1?"Yes! Spelled: "+esc(v[1]):"Correct!")+"</b>";clear(H.m,v,H.deck.length)}
-    else{if(H.miss.indexOf(v)<0)H.miss.push(v);H.deck.push(H.deck.shift());fx($(".typein",area),"shake");fb.className="fb bad";fb.innerHTML="<b>✗ It's "+esc(v[1])+".</b> It comes back at the end."}
-    fb.innerHTML+='<div style="margin-top:8px"><button class="btn" data-hcnext>Next →</button></div>';$("[data-hcnext]",area).focus({preventScroll:true})}
+    if(r){H.deck.shift();xp(3);fx(fb,"pop");fb.className="fb good";fb.innerHTML="<b>✓ "+(r===1?"Yes! Spelled: "+esc(v[1]):"Correct!")+"</b>";clear(H.m,v,H.deck.length)}
+    else{H.again=true;fx($(".typein",area),"shake");fb.className="fb bad";fb.innerHTML="<b>✗ It's "+esc(v[1])+".</b> One mistake: the round starts again from the beginning."}
+    fb.innerHTML+='<div style="margin-top:8px"><button class="btn" data-hcnext>'+(r?"Next →":"↺ Start again")+'</button></div>';$("[data-hcnext]",area).focus({preventScroll:true})}
   d.addEventListener("click",function(e){
     var sm=e.target.closest("[data-sm]");if(sm){open(sm.getAttribute("data-sm"));return}
     var mk=e.target.closest("[data-mck]");if(mk){mcPick(+mk.getAttribute("data-mck"));return}
