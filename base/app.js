@@ -232,12 +232,21 @@ function optsHTML(q){
 }
 function topicChip(q){var t=GEO.byId[q.t];return t?'<span class="chip tc">L'+t.num+' '+esc(t.short)+'</span>':''}
 function tags(q,mixed){return (mixed?topicChip(q):'')+(q.y?'<span class="chip">why</span>':'')+(q.x?'<span class="chip x">video extra</span>':'')}
+/* Hint: show the written hint if there is one; otherwise (or on a second tap) take away two wrong answers */
+function giveHint(box,q,order,btn){
+  var h=$(".hint",box);
+  if(q.h&&h.hidden){h.hidden=false;btn.textContent="Remove 2 wrong";return}
+  var wrong=shuffle($$(".opt",box).filter(function(b){return !b.disabled&&!order[+b.getAttribute("data-k")].ok}));
+  wrong.slice(0,Math.min(2,wrong.length-1)).forEach(function(b){b.disabled=true;b.style.opacity=".35";b.style.textDecoration="line-through"});
+  if(!q.h){h.textContent="Two wrong answers are crossed out.";h.hidden=false}
+  btn.disabled=true;
+}
 function renderCheck(elm){
   var q=ALL[elm.getAttribute("data-q")];if(!q){elm.innerHTML='<p style="color:var(--no)">Missing question '+esc(elm.getAttribute("data-q"))+'</p>';console.error("Missing question "+elm.getAttribute("data-q"));return}
   var o=optsHTML(q);
   elm.innerHTML='<div class="qh">Check'+(q.y?' · why question':'')+'</div><p class="qtext">'+esc(q.q)+'</p><div class="opts">'+o.html+'</div><button class="ghost" style="margin-top:8px" data-hint>Hint</button><div class="hint" hidden>'+esc(q.h)+'</div><div class="fb" hidden></div>';
   elm.onclick=function(ev){
-    if(ev.target.closest("[data-hint]")){$(".hint",elm).hidden=false;return}
+    var hb=ev.target.closest("[data-hint]");if(hb){giveHint(elm,q,o.order,hb);return}
     var b=ev.target.closest(".opt");if(!b||b.disabled)return;
     var k=+b.getAttribute("data-k"),ok=o.order[k].ok;
     $$(".opt",elm).forEach(function(x,n){x.disabled=true;if(o.order[n].ok)x.classList.add("ok");else if(n===k)x.classList.add("no")});
@@ -286,7 +295,7 @@ function quiz(host,ids,o){
     var t=ev.target.closest("button");if(!t)return;
     if(t.classList.contains("opt")){answer(+t.getAttribute("data-k"));return}
     var a=t.getAttribute("data-act");
-    if(a==="hint")$(".hint",host).hidden=false;
+    if(a==="hint")giveHint(host,qs[i],cur.order,t);
     else if(a==="next"){if(i===qs.length-1)finish(false);else{i++;show()}}
     else if(a==="again"){if(o.again)o.again()}
     else if(a==="rev")go(o.reviewHash);
