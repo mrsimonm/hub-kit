@@ -152,13 +152,146 @@ function showDiff(rel, have, want) {
   fs.rmSync(tmp, { recursive: true, force: true });
 }
 
+/* ---------- Lesson engine (hub-kit/engine/) -> subject repos ----------
+   Each subject repo has engine.json: { prefix, modules, course, levels, exam, mockPoints, text, html }.
+   JS files get {{PREFIX}} and /*{{CFG}}*\/{} filled in and a "Generated" first line.
+   index.html: only the text between the ENGINE:BEGIN <name> / ENGINE:END <name> marker lines is replaced. */
+const ENGINE = path.join(KIT, "engine");
+const ENGINE_HEADER = "Generated from hub-kit/engine, edit there (then run: node ~/Projects/hub-kit/tools/build.js engines).";
+const ENGINE_CORE = ["app.js", "lib/lecture-lib.js", "lib/cat.js", "lib/firebase-sync.js", "tools/validate.js"];
+const ENGINE_MODULES = { path: ["lib/path.js"], apply: ["lib/apply.js"], formulas: ["lib/formulas.js"], tickall: ["lib/tickall.js"] };
+const ENGINE_REGIONS = ["head", "css", "body", "scripts", "boot"];
+const HTML_KEYS = ["BRAND_T", "BRAND_S", "EXAM_H1", "EXAM_LEDE", "EXAM_BTN", "EXAM_NOTE", "SHEET_LEDE"];
+
+function engineSubjects() {
+  const out = [];
+  readJson(path.join(KIT, "hubs.json")).forEach((h) => {
+    const hubDir = path.resolve(KIT, h);
+    readJson(path.join(hubDir, "subjects.json")).forEach((s) => out.push(path.resolve(hubDir, s.src)));
+  });
+  out.push(path.join(KIT, "base"));
+  return out;
+}
+
+function engineConfig(dir) {
+  const p = path.join(dir, "engine.json");
+  if (!fs.existsSync(p)) return null;
+  const e = readJson(p);
+  if (typeof e.prefix !== "string" || !/^[a-z][A-Za-z0-9]*$/.test(e.prefix)) throw new Error(p + ': "prefix" must look like "statsHub"');
+  (e.modules || []).forEach((m) => { if (!ENGINE_MODULES[m]) throw new Error(p + ': unknown module "' + m + '"'); });
+  const html = e.html || {};
+  const vals = { PREFIX: e.prefix };
+  HTML_KEYS.forEach((k) => {
+    const key = k.toLowerCase().replace(/_([a-z])/g, (m, c) => c.toUpperCase()); // BRAND_T -> brandT
+    if (typeof html[key] !== "string") throw new Error(p + ': "html.' + key + '" is missing');
+    vals[k] = html[key];
+  });
+  const cfg = {};
+  ["course", "levels", "exam", "mockPoints", "text"].forEach((k) => { if (e[k] !== undefined) cfg[k] = e[k]; });
+  return { modules: e.modules || [], vals, cfg };
+}
+
+function engineFill(text, ec, rel) {
+  return text
+    .replace("/*{{CFG}}*/{}", () => JSON.stringify(ec.cfg))
+    .replace(/\{\{([A-Z_]+)\}\}/g, (m, k) => {
+      if (!(k in ec.vals)) throw new Error("Unknown placeholder " + m + " in engine/" + rel);
+      return ec.vals[k];
+    });
+}
+
+function engineScripts(modules) {
+  const has = (m) => modules.includes(m);
+  const s = (src) => '<script src="' + src + '"></script>';
+  return [
+    s("https://www.gstatic.com/firebasejs/10.14.1/firebase-app-compat.js"),
+    s("https://www.gstatic.com/firebasejs/10.14.1/firebase-auth-compat.js"),
+    s("https://www.gstatic.com/firebasejs/10.14.1/firebase-firestore-compat.js"),
+    s("lib/firebase-config.js"),
+    s("lib/firebase-sync.js"),
+    s("lib/lecture-lib.js"),
+    ...(has("formulas") ? [s("lib/formulas-data.js"), s("lib/formulas.js")] : []),
+    ...(has("apply") ? [s("lib/apply.js")] : []),
+    ...(has("path") ? [s("lib/path.js")] : []),
+    s("app.js"),
+    s("lib/cat.js"),
+    ...(has("tickall") ? [s("lib/tickall.js")] : [])
+  ].join("\n");
+}
+
+function engineRegions(ec) {
+  const tpl = fs.readFileSync(path.join(ENGINE, "index.html"), "utf8");
+  const out = {};
+  ENGINE_REGIONS.forEach((name) => {
+    if (name === "scripts") { out[name] = engineScripts(ec.modules); return; }
+    const m = new RegExp("ENGINE:BEGIN " + name + "\\b[^\\n]*\\n([\\s\\S]*?)\\n[^\\n]*ENGINE:END " + name + "\\b").exec(tpl);
+    if (!m) throw new Error("engine/index.html has no " + name + " region");
+    out[name] = engineFill(m[1], ec, "index.html");
+  });
+  return out;
+}
+
+function engineIndex(html, ec, label) {
+  const regions = engineRegions(ec);
+  const lines = html.split("\n");
+  ENGINE_REGIONS.forEach((name) => {
+    const b = lines.findIndex((l) => new RegExp("ENGINE:BEGIN " + name + "\\b").test(l));
+    const e = lines.findIndex((l) => new RegExp("ENGINE:END " + name + "\\b").test(l));
+    if (b < 0 || e < b) throw new Error(label + "/index.html: missing ENGINE:BEGIN/END " + name + " markers");
+    const css = name === "css";
+    const open = css ? "/* ENGINE:BEGIN css: generated from hub-kit/engine/index.html, edit there */" : "<!-- ENGINE:BEGIN " + name + ": generated from hub-kit/engine/index.html, edit there -->";
+    const close = css ? "/* ENGINE:END css */" : "<!-- ENGINE:END " + name + " -->";
+    lines.splice(b, e - b + 1, open, ...regions[name].split("\n"), close);
+  });
+  return lines.join("\n");
+}
+
+function buildEngine(dir, opts) {
+  const label = path.basename(dir);
+  const ec = engineConfig(dir);
+  if (!ec) { console.log("· " + label + ": no engine.json yet, skipped"); return 0; }
+  const files = ENGINE_CORE.concat(...ec.modules.map((m) => ENGINE_MODULES[m]));
+  const changed = [];
+  const put = (rel, want) => {
+    const dest = path.join(dir, rel);
+    const have = fs.existsSync(dest) ? fs.readFileSync(dest) : null;
+    if (have && have.equals(want)) return;
+    changed.push(rel);
+    if (opts.check) { if (opts.diff) showDiff(rel, have, want); return; }
+    fs.mkdirSync(path.dirname(dest), { recursive: true });
+    fs.writeFileSync(dest, want);
+    if (rel.startsWith("tools/")) fs.chmodSync(dest, 0o755);
+  };
+  files.forEach((rel) => {
+    const text = engineFill(fs.readFileSync(path.join(ENGINE, rel), "utf8"), ec, rel);
+    const lines = text.split("\n");
+    lines.splice(lines[0].startsWith("#!") ? 1 : 0, 0, "/* " + ENGINE_HEADER + " */");
+    put(rel, Buffer.from(lines.join("\n"), "utf8"));
+  });
+  const idx = path.join(dir, "index.html");
+  put("index.html", Buffer.from(engineIndex(fs.readFileSync(idx, "utf8"), ec, label), "utf8"));
+  console.log((opts.check ? (changed.length ? "⚠ " : "✓ ") : "✓ ") + label + ": " + (changed.length
+    ? (opts.check ? changed.length + " engine file(s) would change: " : "wrote ") + changed.join(", ")
+    : "matches the engine"));
+  return changed.length;
+}
+
 function main() {
   const args = process.argv.slice(2);
   const opts = { check: args.includes("--check"), diff: args.includes("--diff") };
   const target = args.find((a) => !a.startsWith("--"));
   if (!target) {
-    console.error("Usage: node tools/build.js <hubDir|all> [--check [--diff]]");
+    console.error("Usage: node tools/build.js <hubDir|all> [--check [--diff]]\n       node tools/build.js engines [subjectDir] [--check [--diff]]");
     process.exit(1);
+  }
+  if (target === "engines") {
+    const one = args.filter((a) => !a.startsWith("--"))[1];
+    const dirs = one ? [path.resolve(one)] : engineSubjects();
+    let pend = 0;
+    try { dirs.forEach((d) => { pend += buildEngine(d, opts); }); }
+    catch (e) { console.error("✗ " + e.message); process.exit(1); }
+    if (opts.check && pend) process.exit(2);
+    return;
   }
   const dirs = target === "all"
     ? readJson(path.join(KIT, "hubs.json")).map((d) => path.resolve(KIT, d))
