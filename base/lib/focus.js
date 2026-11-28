@@ -73,20 +73,20 @@
 
   function build() {
     var css = [
-      ".fb{position:fixed;left:0;right:0;bottom:0;z-index:40;background:var(--card,#FFFFFF);color:var(--ink,#16212A);border-top:1px solid var(--line,#D6DEE2);box-shadow:0 -4px 14px rgba(0,0,0,.08);padding:8px 16px calc(8px + env(safe-area-inset-bottom));font:600 16px/1.3 var(--font-b,system-ui,sans-serif)}",
-      ".fb-in{max-width:880px;margin:0 auto;display:grid;grid-template-columns:1fr auto;gap:4px 12px;align-items:center}",
-      ".fb-row{display:flex;align-items:baseline;justify-content:space-between;gap:10px;min-width:0}",
-      ".fb-lab{color:var(--mute,#566673);font-size:.78rem;text-transform:uppercase;letter-spacing:.06em}",
-      ".fb-time{font-family:var(--font-m,ui-monospace,Menlo,monospace);font-variant-numeric:tabular-nums;font-size:1.1rem;font-weight:700}",
-      ".fb-day .fb-time{font-size:.95rem;color:var(--mute,#566673)}",
-      ".fb-btn{grid-column:2;grid-row:1 / span 2;border:0;border-radius:10px;padding:10px 14px;font:inherit;font-weight:700;background:var(--acc,#2F5D73);color:var(--acc-ink,#FFFFFF);cursor:pointer;min-width:104px}",
-      ".fb-btn[aria-pressed=true]{background:var(--soft,#E7ECEE);color:var(--ink,#16212A);border:1px solid var(--line,#D6DEE2)}",
-      ".fb-btn:focus-visible{outline:3px solid var(--acc,#2F5D73);outline-offset:2px}",
-      "body.fb-on{padding-bottom:var(--fbh,84px)}",
+      ".ftimer{position:fixed;left:0;right:0;bottom:0;z-index:40;background:var(--card,#FFFFFF);color:var(--ink,#16212A);border-top:1px solid var(--line,#D6DEE2);box-shadow:0 -4px 14px rgba(0,0,0,.08);padding:8px 16px calc(8px + env(safe-area-inset-bottom));font:600 16px/1.3 var(--font-b,system-ui,sans-serif)}",
+      ".ftimer-in{max-width:880px;margin:0 auto;display:grid;grid-template-columns:1fr auto;gap:4px 12px;align-items:center}",
+      ".ftimer-row{display:flex;align-items:baseline;justify-content:space-between;gap:10px;min-width:0}",
+      ".ftimer-lab{color:var(--mute,#566673);font-size:.78rem;text-transform:uppercase;letter-spacing:.06em}",
+      ".ftimer-time{font-family:var(--font-m,ui-monospace,Menlo,monospace);font-variant-numeric:tabular-nums;font-size:1.1rem;font-weight:700}",
+      ".ftimer-day .ftimer-time{font-size:.95rem;color:var(--mute,#566673)}",
+      ".ftimer-btn{grid-column:2;grid-row:1 / span 2;border:0;border-radius:10px;padding:10px 14px;font:inherit;font-weight:700;background:var(--acc,#2F5D73);color:var(--acc-ink,#FFFFFF);cursor:pointer;min-width:104px}",
+      ".ftimer-btn[aria-pressed=true]{background:var(--soft,#E7ECEE);color:var(--ink,#16212A);border:1px solid var(--line,#D6DEE2)}",
+      ".ftimer-btn:focus-visible{outline:3px solid var(--acc,#2F5D73);outline-offset:2px}",
+      "body.ftimer-on{padding-bottom:var(--fbh,84px)}",
       /* everything the pages anchor to the bottom moves up by the bar's height, so nothing hides behind it */
-      "body.fb-on .nav,body.fb-on #slidesbtn,body.fb-on #slidespanel,body.fb-on .toasts,body.fb-on .catpop{margin-bottom:var(--fbh,84px)}",
-      "body.fb-on.slides-on{padding-bottom:calc(50vh + var(--fbh,84px))}body.fb-on.slides-on.slides-tall{padding-bottom:calc(88vh + var(--fbh,84px))}",
-      "@media (min-width:1100px){body.fb-on.slides-on,body.fb-on.slides-on.slides-tall{padding-bottom:var(--fbh,84px)}}",
+      "body.ftimer-on .nav,body.ftimer-on #slidesbtn,body.ftimer-on #slidespanel,body.ftimer-on .toasts,body.ftimer-on .catpop{margin-bottom:var(--fbh,84px)}",
+      "body.ftimer-on.slides-on{padding-bottom:calc(50vh + var(--fbh,84px))}body.ftimer-on.slides-on.slides-tall{padding-bottom:calc(88vh + var(--fbh,84px))}",
+      "@media (min-width:1100px){body.ftimer-on.slides-on,body.ftimer-on.slides-on.slides-tall{padding-bottom:var(--fbh,84px)}}",
       "html{scroll-padding-bottom:calc(var(--fbh,84px) + 84px)}"
     ].join("");
     var style = document.createElement("style");
@@ -94,17 +94,17 @@
     document.head.appendChild(style);
 
     var bar = document.createElement("div");
-    bar.className = "fb";
+    bar.className = "ftimer";
     bar.setAttribute("role", "region");
     bar.setAttribute("aria-label", "Focus timer");
     bar.innerHTML =
-      '<div class="fb-in">' +
-        '<div class="fb-row"><span class="fb-lab">Now</span><b class="fb-time" id="fbNow">00:00:00</b></div>' +
-        '<div class="fb-row fb-day"><span class="fb-lab">Today</span><b class="fb-time" id="fbDay">00:00:00</b></div>' +
-        '<button type="button" class="fb-btn" id="fbBtn" aria-pressed="false">▶ Start</button>' +
+      '<div class="ftimer-in">' +
+        '<div class="ftimer-row"><span class="ftimer-lab">Now</span><b class="ftimer-time" id="fbNow">00:00:00</b></div>' +
+        '<div class="ftimer-row ftimer-day"><span class="ftimer-lab">Today</span><b class="ftimer-time" id="fbDay">00:00:00</b></div>' +
+        '<button type="button" class="ftimer-btn" id="fbBtn" aria-pressed="false">▶ Start</button>' +
       '</div>';
     document.body.appendChild(bar);
-    document.body.classList.add("fb-on");
+    document.body.classList.add("ftimer-on");
     var size = function () { document.documentElement.style.setProperty("--fbh", bar.offsetHeight + "px"); };
     size();
     if (window.ResizeObserver) new ResizeObserver(size).observe(bar);
