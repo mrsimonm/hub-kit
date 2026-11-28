@@ -1212,6 +1212,21 @@ document.addEventListener("keydown",function(e){if(el("v-mastery").hidden)return
     /* a button clicked with the mouse must not swallow the next Enter */
     var b=e.target.closest("button");if(b&&e.detail&&document.activeElement===b)b.blur();
   },true);
+  /* Enter in a lesson: go to the next unanswered question, else open the next bit or step (which scrolls there) */
+  function lessonNext(){
+    var v=document.getElementById("v-learn");if(!v||v.hidden)return false;
+    var art=v.querySelector(".step:not([hidden])");if(!art)return false;
+    function go(x){host=null;x.scrollIntoView({behavior:"smooth",block:"center"});return true}
+    var open=Array.prototype.slice.call(art.querySelectorAll(".chk")).filter(function(c){var f=c.querySelector(".fb");return f&&f.hidden&&shown(c)})[0];
+    if(open)return go(open);
+    var b=art.querySelector(".bitebar [data-more],.bitebar [data-stepnext]");
+    if(b&&shown(b)){
+      if(!b.disabled){host=null;b.click();return true}
+      var d=art.querySelector(".sdwrap");return d&&shown(d)?go(d):false;
+    }
+    var nx=document.getElementById("next");if(nx&&shown(nx)){host=null;nx.click();return true}
+    return false;
+  }
   window.addEventListener("hashchange",function(){clear();host=null});
   document.addEventListener("keydown",function(e){
     if(e.ctrlKey||e.metaKey||e.altKey||e.repeat||e.defaultPrevented)return;
@@ -1223,9 +1238,10 @@ document.addEventListener("keydown",function(e){if(el("v-mastery").hidden)return
       b.scrollIntoView({block:"nearest"});return;
     }
     if(e.key!=="Enter")return;
-    if(pick){var p=pick;clear();if(!p.disabled&&shown(p)){e.preventDefault();p.click();return}}
+    if(pick){var p=pick;clear();if(!p.disabled&&shown(p)){e.preventDefault();p.click();var q=p.closest(".chk"),fb=q&&q.querySelector(".fb");if(fb&&shown(fb))fb.scrollIntoView({behavior:"smooth",block:"nearest"});return}}
     if(t&&t.closest&&t.closest("button:not([disabled]),a,summary,.gl"))return;
-    var n=nextBtn();if(n){e.preventDefault();n.click()}
+    var n=nextBtn();if(n){e.preventDefault();n.click();return}
+    if(lessonNext())e.preventDefault();
   });
 })();
 

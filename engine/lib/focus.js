@@ -82,7 +82,8 @@
       ".fb-btn{grid-column:2;grid-row:1 / span 2;border:0;border-radius:10px;padding:10px 14px;font:inherit;font-weight:700;background:var(--acc,#2F5D73);color:var(--acc-ink,#FFFFFF);cursor:pointer;min-width:104px}",
       ".fb-btn[aria-pressed=true]{background:var(--soft,#E7ECEE);color:var(--ink,#16212A);border:1px solid var(--line,#D6DEE2)}",
       ".fb-btn:focus-visible{outline:3px solid var(--acc,#2F5D73);outline-offset:2px}",
-      "body.fb-on{padding-bottom:calc(84px + env(safe-area-inset-bottom))}"
+      "body.fb-on{padding-bottom:calc(84px + env(safe-area-inset-bottom))}",
+      "html{scroll-padding-bottom:calc(92px + env(safe-area-inset-bottom))}"
     ].join("");
     var style = document.createElement("style");
     style.textContent = css;
