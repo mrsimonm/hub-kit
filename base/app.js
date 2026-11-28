@@ -348,16 +348,23 @@ function glossBuild(){
   GLOSS={};GEO.topics.forEach(function(t){t.VOC.forEach(function(v){var k=glossKey(v[1]);if(k.length<3)return;
     var e={term:v[1],mean:v[2],t:t};[k,k+"s",k+"es",k.replace(/y$/,"ies")].forEach(function(x){if(!GLOSS[x]||GLOSS[x].t!==CUR&&t===CUR)GLOSS[x]=e})})});
 }
+/* bold words that are not vocabulary terms: the lecture's own "explain" list in lecture.json */
+function explFind(txt){
+  var T=CUR;if(!T||!T.EXPL)return null;
+  if(!T._ex){T._ex={};Object.keys(T.EXPL).forEach(function(p){T._ex[glossKey(p)]={term:p,mean:T.EXPL[p],t:T}})}
+  var k=glossKey(txt),a=k.replace(/^(the|a|an) /,"");
+  return T._ex[k]||T._ex[a]||T._ex[a.replace(/e?s$/,"")]||null;
+}
 function glossFind(txt){var k=glossKey(txt);if(GLOSS[k])return GLOSS[k];
   /* plural or "the X" */
-  k=k.replace(/^(the|a|an) /,"");if(GLOSS[k])return GLOSS[k];if(GLOSS[k.replace(/e?s$/,"")])return GLOSS[k.replace(/e?s$/,"")];return null}
+  k=k.replace(/^(the|a|an) /,"");if(GLOSS[k])return GLOSS[k];if(GLOSS[k.replace(/e?s$/,"")])return GLOSS[k.replace(/e?s$/,"")];return explFind(txt)}
 function glossify(root){
   if(!root)return;glossBuild();
   $$("b, strong",root).forEach(function(b){
     if(b.closest(".chk, .sdwrap, button, .opts, .sort, .stack, td.ans, .box > b:first-child, h1, h2, h3, label, .fb, .gl")||b.classList.contains("gl"))return;
     if(b.parentNode&&b.parentNode.classList&&b.parentNode.classList.contains("box")&&b===b.parentNode.firstElementChild)return;
     var e=glossFind(b.textContent);if(!e)return;
-    b.classList.add("gl");b.setAttribute("tabindex","0");b.setAttribute("role","button");b.setAttribute("data-gl",e.term);b.title="Tap for the definition";
+    b.classList.add("gl");b.setAttribute("tabindex","0");b.setAttribute("role","button");b.setAttribute("data-gl",e.term);
   });
 }
 function glossShow(b){
@@ -379,7 +386,19 @@ function glossWhy(rightTxt,pickedTxt){var out=[],seen={};
   [[rightTxt,"✓"],[pickedTxt,"✗ You picked"]].forEach(function(p){if(!p[0])return;var e=glossLookup(p[0]);if(!e||seen[e.term])return;seen[e.term]=1;out.push('<div class="why">📖 '+(p[1]==="✓"?"":"<i>"+p[1]+":</i> ")+'<b>'+esc(e.term)+'</b> = '+esc(e.mean)+'</div>')});
   return out.join("")}
 GEO.glossWhy=glossWhy;
-document.addEventListener("click",function(e){var b=e.target.closest(".gl");var p=el("glpop");if(b){e.preventDefault();glossShow(b);return}if(p&&!p.hidden&&!e.target.closest("#glpop"))p.hidden=true});
+/* with a mouse, hovering a word opens its definition too; a click keeps it open */
+var CAN_HOVER=!!(window.matchMedia&&matchMedia("(hover: hover)").matches);
+document.addEventListener("mouseover",function(e){
+  if(!CAN_HOVER)return;var b=e.target.closest(".gl");if(!b||b.contains(e.relatedTarget))return;
+  var p=el("glpop");if(p&&!p.hidden&&p.getAttribute("data-pin")==="1")return;
+  if(p)p.hidden=true;glossShow(b);p=el("glpop");if(p)p.setAttribute("data-pin","0");
+});
+document.addEventListener("mouseout",function(e){
+  var b=e.target.closest(".gl"),p=el("glpop");if(!b||!p||b.contains(e.relatedTarget)||p.getAttribute("data-pin")!=="0")return;p.hidden=true;
+});
+document.addEventListener("click",function(e){var b=e.target.closest(".gl");var p=el("glpop");if(b){e.preventDefault();
+  if(p&&!p.hidden&&p.getAttribute("data-pin")==="0"&&p.getAttribute("data-for")===(glossFind(b.getAttribute("data-gl"))||{}).term){p.setAttribute("data-pin","1");return}
+  glossShow(b);p=el("glpop");if(p)p.setAttribute("data-pin","1");return}if(p&&!p.hidden&&!e.target.closest("#glpop"))p.hidden=true});
 document.addEventListener("keydown",function(e){var p=el("glpop");if(e.key==="Escape"&&p)p.hidden=true;if((e.key==="Enter"||e.key===" ")&&e.target.classList&&e.target.classList.contains("gl")){e.preventDefault();glossShow(e.target)}});
 window.addEventListener("scroll",function(){var p=el("glpop");if(p)p.hidden=true},{passive:true});
 function rail(){
