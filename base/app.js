@@ -307,6 +307,34 @@ GEO.quiz=quiz;
 
 /* ---------- topic rendering ---------- */
 var steps=[];
+/* Extra material: content the teacher said is not tested. It never feeds Learn, tests, Review or Mastery. */
+function renderExtra(t){
+  var host=el("v-extra"),X=t.EXTRA;host.innerHTML="";if(!X)return;
+  host.innerHTML='<h1>🟡 Extra material</h1><p class="lede">From the <b>yellow boxes</b> on the slides: <b>not tested</b>. Nothing here is in Learn, the tests, Review or Mastery.</p><div class="card">'+X.html+'</div>';
+  (X.act||[]).forEach(function(a){
+    if(!ACT_HOW[a.type])return;actCSS();
+    var box=document.createElement("section");box.className="act";
+    box.innerHTML='<h3>🧩 '+esc(a.title)+'</h3><p class="act-how">'+ACT_HOW[a.type]+'</p><div class="act-host"></div>';
+    host.appendChild(box);
+    var h=$(".act-host",box);
+    if(a.type==="arrange")actArrange(h,a);
+    else if(a.type==="match")actMatch(h,a);
+    else GEO.sorter(h,a.items.map(function(x){return [x[0],String(x[1]),x[2]||""]}),a.groups.map(function(g,i){return [String(i),g]}));
+  });
+  (X.q||[]).forEach(function(q){
+    var o=optsHTML(q),box=document.createElement("div");box.className="chk";
+    box.innerHTML='<div class="qh">Extra · not tested</div><p class="qtext">'+esc(q.q)+'</p><div class="opts">'+o.html+'</div><div class="fb" hidden></div>';
+    box.onclick=function(ev){
+      var b=ev.target.closest(".opt");if(!b||b.disabled)return;
+      var k=+b.getAttribute("data-k"),ok=o.order[k].ok;
+      $$(".opt",box).forEach(function(x,n){x.disabled=true;if(o.order[n].ok)x.classList.add("ok");else if(n===k)x.classList.add("no")});
+      var fb=$(".fb",box);fb.hidden=false;fb.className="fb "+(ok?"good":"bad");
+      fb.innerHTML=(ok?"<b>✓ Correct!</b> ":"<b>✗ Not quite.</b> The answer is <b>"+esc(q.o[0])+"</b>. ")+esc(q.e||"");
+    };
+    host.appendChild(box);
+  });
+  glossify(host);
+}
 function renderTopic(t){
   var qm=el("quiz-mock");if(qm._t){clearInterval(qm._t);qm._t=null}
   CUR=t;document.body.setAttribute("data-topic","t"+(((t.num-1)%6)+1));
@@ -335,6 +363,7 @@ function renderTopic(t){
   el("v-names").innerHTML='<h1>'+nm.h1+'</h1>'+(nm.html||'')+(nm.tables||[]).map(function(tb,k){return '<div class="card"><h2>'+tb.title+'</h2>'+(tb.intro?'<p>'+tb.intro+'</p>':'')+'<div class="row" style="margin-bottom:6px"><button class="ghost" data-toggle="hide" data-target="nt'+k+'">Test myself (blur answers)</button></div><div class="tw" id="nt'+k+'"></div></div>'}).join("");
   (nm.tables||[]).forEach(function(tb,k){table(el("nt"+k),tb.head,tb.rows,tb.from==null?1:tb.from)});
   if(nm.init){try{nm.init(el("v-names"))}catch(e){console.error(e)}}
+  renderExtra(t);
   /* vocab */
   vInit(t);
   el("foot").innerHTML=t.foot||"";
@@ -421,7 +450,7 @@ function showStep(n){
 }
 el("rail").onclick=function(ev){var b=ev.target.closest("button[data-n]");if(b)showStep(+b.getAttribute("data-n"))};
 el("prev").onclick=function(){showStep(tp(CUR.id).step-1)};
-function stepDone(n){var st=tp(CUR.id);if(!st.done[n]){st.done[n]=true;save();xp(20,"step "+(n+1)+" done");if(Object.keys(st.done).filter(function(k){return st.done[k]}).length===steps.length){confetti();setTimeout(function(){toast("Every step of this lecture done! 🏆",true)},300)}}}
+function stepDone(n){var st=tp(CUR.id);if(!st.done[n]){st.done[n]=true;save();xp(20,"step "+(n+1)+" done");if(Object.keys(st.done).filter(function(k){return st.done[k]&&+k<steps.length}).length===steps.length){confetti();setTimeout(function(){toast("Every step of this lecture done! 🏆",true)},300)}}}
 el("next").onclick=function(){var st=tp(CUR.id),n=st.step;if(drillBlocks(n)){drillNag(n);return}stepDone(n);if(n===steps.length-1)go(CUR.id+"-cards");else showStep(n+1)};
 el("steps").addEventListener("click",function(e){if(e.target.closest("[data-gocards]")){if(drillBlocks(steps.length-1)){drillNag(steps.length-1);return}stepDone(steps.length-1);go(CUR.id+"-cards")}});
 
@@ -887,7 +916,7 @@ function vInit(t){
 
 /* ---------- global views ---------- */
 function topicTile(t){
-  var st=tp(t.id),d=Object.keys(st.done).filter(function(k){return st.done[k]}).length,b=S.best[t.id+"-mock7"];
+  var st=tp(t.id),d=Object.keys(st.done).filter(function(k){return st.done[k]&&+k<t.steps.length}).length,b=S.best[t.id+"-mock7"];
   var rv=S.review.filter(function(id){return ALL[id]&&ALL[id].t===t.id}).length;
   return '<button class="tile tc'+(((t.num-1)%6)+1)+'" data-go="'+t.id+'"><span class="tn">Lecture '+t.num+'</span><span class="tt">'+esc(t.title)+'</span><span class="ts">'+esc(t.blurb)+'</span><span class="st">'+(t.mastery?'🏆 '+mStarsTxt(t)+' · ':'')+t.steps.length+' steps · '+t.Q.length+' questions · '+t.VOC.length+' terms</span><span class="pb"><i style="width:'+Math.round(d/Math.max(1,t.steps.length)*100)+'%"></i></span><span class="st">'+d+' / '+t.steps.length+' steps done'+(b?' · best mock '+b.s+'/'+b.n:'')+(rv?' · '+rv+' to review':'')+'</span></button>';
 }
@@ -899,7 +928,7 @@ function testStats(ts){
   var list=testTopics(ts),stepsDone=0,stepsTot=0,stars=0,starsTot=0,qs=0;
   list.forEach(function(t){
     var st=tp(t.id);
-    stepsDone+=Object.keys(st.done).filter(function(k){return st.done[k]}).length;
+    stepsDone+=Object.keys(st.done).filter(function(k){return st.done[k]&&+k<t.steps.length}).length;
     stepsTot+=t.steps.length;
     qs+=t.Q.length;
     if(t.mastery){starsTot+=4;var m=mst(t);for(var k=1;k<=4;k++)if(m.stars[k]&&m.faded!==k)stars++}
@@ -1037,7 +1066,7 @@ el("dsearch").oninput=dictTable;
 
 /* topic progress grid */
 function progress(){
-  var t=CUR,st=tp(t.id),d=Object.keys(st.done).filter(function(k){return st.done[k]}).length,b=S.best[t.id+"-mock7"];
+  var t=CUR,st=tp(t.id),d=Object.keys(st.done).filter(function(k){return st.done[k]&&+k<t.steps.length}).length,b=S.best[t.id+"-mock7"];
   var sb=el("startbig");if(sb){var all=d>=t.steps.length;
     sb.innerHTML=(hasApply(t)?'<button data-v="apply">✏️ Apply: real seminar exercises<small>Formula sheet next to each task. Find the value, interpret it, earn XP.</small></button>':'')+'<button data-v="learn"'+(hasApply(t)?' class="sec"':'')+'>▶ '+(d===0?"Start learning":all?"Learn it again":"Continue learning")+'<small>'+(d===0?"Step 1 of "+t.steps.length+", in short bits":all?"All "+t.steps.length+" steps done ✓":"Step "+(st.step+1)+" of "+t.steps.length)+'</small></button><button class="sec" data-quick>⚡ Quick 5 questions<small>2 minutes, no timer. Easiest way in.</small></button><button class="sec" data-v="'+(t.mastery?"mastery":"games")+'">'+(t.mastery?'🏆 Mastery '+mStarsTxt(t)+'<small>Repeat everything until you know it cold</small></button><button class="sec" data-v="games">':'')+'🎮 Games<small>Lightning round, match pairs, type it</small></button>';}
   var rv=S.review.filter(function(id){return ALL[id]&&ALL[id].t===t.id}).length;
@@ -1153,7 +1182,7 @@ function mItems(t){
   t.Q.forEach(function(q){if(q.x)return;it.push({id:"q:"+q.id,k:"q",q:q,st:stepOf(q.o[0]+" "+q.q,'data-q="'+q.id+'"')})});
   t.VOC.forEach(function(v){var term=v[1].toLowerCase().replace(/\([^)]*\)/g,"").trim(),s=-1;for(var i=0;i<tx.length;i++)if(tx[i].indexOf(term)>=0){s=i;break}
     it.push({id:"v:"+v[1],k:"v",v:v,st:s>=0?s:stepOf(v[2])})});
-  (t.mastery.facts||[]).forEach(function(f,i){var m=/\{([^}]*)\}/.exec(f[1]);if(!m)return;var opts=m[1].split("|");
+  (t.mastery.facts||[]).forEach(function(f,i){if(!f)return;var m=/\{([^}]*)\}/.exec(f[1]);if(!m)return;var opts=m[1].split("|");
     it.push({id:"f:"+i,k:"f",st:f[0]-1,pre:f[1].slice(0,m.index),post:f[1].slice(m.index+m[0].length),ans:opts[0],wr:opts.slice(1)})});
   it.forEach(function(x,i){x.ord=x.st*1000+i});it.sort(function(a,b){return a.ord-b.ord});
   t._mi=it;return it;
@@ -1401,7 +1430,7 @@ function hasApply(t){return !!(t&&window.GEOApply&&GEOApply.has(t))}
 function tv(t){var a=hasApply(t)?["apply"]:[];return t&&t.mastery?["start"].concat(a,["learn","mastery"],TVIEWS.slice(2)):["start"].concat(a,TVIEWS.slice(1))}
 function tabsFor(t){
   if(!t)return [["home","🏠 Home"],["exam","🎓 Exam practice"]].concat(window.GEOTick&&GEO.course.tickall?[["tickall","☑️ Tick all"]]:[]).concat([["review",'Review<span class="badge" id="rbadge" hidden>0</span>'],["dict","Dictionary"]]);
-  return [[t.id,"📍 Overview"]].concat(hasApply(t)?[[t.id+"-apply","✏️ Apply"]]:[]).concat([[t.id+"-learn","📖 Learn"]]).concat(t.mastery?[[t.id+"-mastery","🏆 Mastery"]]:[]).concat([[t.id+"-cards","🃏 "+esc(t.cards.tab)],[t.id+"-games","🎮 Games"],[t.id+"-mock","📝 Mock test"],[t.id+"-review",'🔁 Review<span class="badge" id="rbadge" hidden>0</span>'],[t.id+"-sheet","📄 Cheat sheet"],[t.id+"-names","🔤 "+esc(t.names.tab)],[t.id+"-vocab","📚 Vocabulary"]]);
+  return [[t.id,"📍 Overview"]].concat(hasApply(t)?[[t.id+"-apply","✏️ Apply"]]:[]).concat([[t.id+"-learn","📖 Learn"]]).concat(t.mastery?[[t.id+"-mastery","🏆 Mastery"]]:[]).concat([[t.id+"-cards","🃏 "+esc(t.cards.tab)],[t.id+"-games","🎮 Games"],[t.id+"-mock","📝 Mock test"],[t.id+"-review",'🔁 Review<span class="badge" id="rbadge" hidden>0</span>'],[t.id+"-sheet","📄 Cheat sheet"],[t.id+"-names","🔤 "+esc(t.names.tab)],[t.id+"-vocab","📚 Vocabulary"]]).concat(t.EXTRA?[[t.id+"-extra","🟡 Extra material"]]:[]);
 }
 var tabsKey=null;
 function drawTabs(t,sel){
@@ -1417,13 +1446,14 @@ el("tabs").onclick=function(e){var b=e.target.closest(".tab");if(b)go(b.getAttri
 el("homebtn").onclick=function(){go("home")};
 function go(h){if(location.hash!=="#"+h)location.hash="#"+h;else show(h)}
 GEO.go=go;
-var ALLVIEWS=["home","test","exam","review","dict","tickall","start","apply","path","learn","mastery","cards","games","mock","sheet","names","vocab"];
+var ALLVIEWS=["home","test","exam","review","dict","tickall","start","apply","path","learn","mastery","cards","games","mock","sheet","names","vocab","extra"];
+if(!el("v-extra")){var vx=document.createElement("section");vx.className="view";vx.id="v-extra";vx.hidden=true;el("v-names").parentNode.insertBefore(vx,el("v-names").nextSibling)}
 function showView(v){ALLVIEWS.forEach(function(n){el("v-"+n).hidden=n!==v});el("lessonnav").hidden=v!=="learn"}
 function show(h){
   h=h||"home";var m=/^(t\d+)(?:-([a-z]+))?$/.exec(h);
   stopSpeak();gameStop();if(typeof mStop==="function")mStop();var md=el("modal");if(md)md.hidden=true;
   if(m&&GEO.byId[m[1]]){
-    var t=GEO.byId[m[1]],v=m[2]||"start";if(tv(t).indexOf(v)<0)v="start";
+    var t=GEO.byId[m[1]],v=m[2]||"start";if(tv(t).indexOf(v)<0&&!(v==="extra"&&t.EXTRA))v="start";
     if(CUR!==t)renderTopic(t);
     drawTabs(t,v==="start"?t.id:t.id+"-"+v);showView(v);
     if(v==="learn")showStep(tp(t.id).step);else window.scrollTo(0,0);
@@ -1465,7 +1495,7 @@ function show(h){
 }
 var TLAB={start:"Overview",apply:"Apply: seminar exercises",learn:"Learn, step by step",mastery:"Mastery",games:"Games",mock:"Mock test",review:"Review",sheet:"Cheat sheet",vocab:"Vocabulary"};
 function contBar(t,v){
-  var bar=el("contbar");if(v==="learn"){bar.hidden=true;return}
+  var bar=el("contbar");if(v==="learn"||v==="extra"){bar.hidden=true;return}
   var TV=tv(t),i=TV.indexOf(v),label,target;
   if(i<TV.length-1){var nv=TV[i+1];label=nv==="cards"?t.cards.tab:nv==="names"?t.names.tab:TLAB[nv];target=t.id+"-"+nv}
   else{var k=GEO.topics.indexOf(t),nt=GEO.topics[k+1];if(nt){label="Lecture "+nt.num+": "+nt.title;target=nt.id}else{label="All topics";target="home"}}

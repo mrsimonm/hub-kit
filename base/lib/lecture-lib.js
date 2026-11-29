@@ -167,6 +167,7 @@
     if (str(stepsMd) && (stepsMd.match(/^:::\w+/gm) || []).length !== (stepsMd.match(/^:::\s*$/gm) || []).length) err('A ":::box" is not closed with a line containing only ":::".');
 
     (L.facts || []).forEach(function (f, i) {
+      if (f === null) return; /* a removed fact keeps the later ids stable */
       var w = "Fact " + (i + 1);
       if (!Array.isArray(f) || f.length !== 2 || !Number.isInteger(f[0]) || !str(f[1])) { err(w + ': must be [step number, "text with a {right|wrong1|wrong2|wrong3} gap"].'); return; }
       if (f[0] < 1 || f[0] > steps.length) err(w + ": step number " + f[0] + " does not exist (1 to " + steps.length + ").");
@@ -220,6 +221,7 @@
       start: { lede: inline(L.lede || L.blurb), six: (L.six || []).map(inline) },
       must: L.must || L.short,
       steps: steps, Q: Q, VOC: VOC, VCON: L.confusable || [], EXPL: L.explain || null, ACT: L.activities || null,
+      EXTRA: L.extra ? { html: blocks(String(L.extra.text || "").split("\n")), q: normQuestions(L.extra.questions || [], id), act: L.extra.activities || [] } : null,
       sheet: (L.sheet || []).map(function (s) { return [s[0], s[1], mapCells(s[2])]; }),
       mockNote: L.mockNote,
       cards: cards,
