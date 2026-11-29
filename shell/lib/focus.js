@@ -127,3 +127,58 @@
   if (document.body) boot();
   else document.addEventListener("DOMContentLoaded", boot);
 })();
+
+/* Version badge on the home page: how many saved updates (commits) the published repo has, and the
+   date of the newest one. Read from GitHub's public API, so it goes up by itself with every push. */
+(function () {
+  "use strict";
+  var owner = /^([a-z0-9-]+)\.github\.io$/i.exec(location.hostname);
+  var repo = location.pathname.split("/")[1];
+  if (!owner || !repo) return;
+  var KEY = "hubkit.version.v1." + repo;
+  var MONTHS = ["Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"];
+  var info = null, badge = null;
+
+  function isHome() { return location.hash === "" || location.hash === "#" || location.hash === "#home"; }
+
+  function show() {
+    if (!info || !document.body) return;
+    if (!badge) {
+      var style = document.createElement("style");
+      style.textContent = ".verbadge{position:fixed;left:8px;bottom:calc(var(--fbh,0px) + 8px);z-index:39;pointer-events:none;background:var(--card,#FFFFFF);color:var(--mute,#566673);border:1px solid var(--mute,#566673);border-radius:999px;padding:3px 10px;font:700 12px/1.3 var(--font-b,system-ui,sans-serif)}.verbadge[hidden]{display:none}";
+      document.head.appendChild(style);
+      badge = document.createElement("div");
+      badge.className = "verbadge";
+      document.body.appendChild(badge);
+    }
+    var d = new Date(info.d);
+    badge.textContent = "v" + info.n + " · " + d.getDate() + " " + MONTHS[d.getMonth()];
+    badge.hidden = !isHome();
+  }
+
+  /* the last answer is kept for offline use; ask again after 10 minutes (GitHub allows 60 questions an hour) */
+  function refresh() {
+    if (info && Date.now() - info.at < 600000) return;
+    fetch("https://api.github.com/repos/" + owner[1] + "/" + repo + "/commits?per_page=1")
+      .then(function (r) {
+        if (!r.ok) throw new Error("HTTP " + r.status);
+        var last = /[?&]page=(\d+)>; rel="last"/.exec(r.headers.get("Link") || "");
+        return r.json().then(function (list) {
+          info = { n: last ? +last[1] : list.length, d: list[0].commit.committer.date, at: Date.now() };
+          try { localStorage.setItem(KEY, JSON.stringify(info)); } catch (e) {}
+          show();
+        });
+      })
+      .catch(function () { /* offline or rate limit: keep the saved number */ });
+  }
+
+  function boot() {
+    try { info = JSON.parse(localStorage.getItem(KEY) || "null"); } catch (e) {}
+    show();
+    refresh();
+    window.addEventListener("hashchange", show);
+  }
+
+  if (document.body) boot();
+  else document.addEventListener("DOMContentLoaded", boot);
+})();
