@@ -1010,6 +1010,7 @@
       ".st-2col{display:grid;grid-template-columns:repeat(auto-fit,minmax(290px,1fr));gap:12px}" +
       ".st-mline{display:grid;grid-template-columns:minmax(120px,1.2fr) minmax(80px,1fr) auto;gap:8px;align-items:center;padding:6px 0;border-bottom:1px solid var(--line);font-size:.85rem}" +
       ".st-mline:last-child{border-bottom:0}" +
+      ".st-mline .st-wide{grid-column:2 / -1;white-space:normal;min-width:0;display:flex;flex-wrap:wrap;justify-content:flex-end;gap:2px 10px}.st-wide span{white-space:nowrap}" +
       ".st-pbar{height:8px;background:var(--soft);border-radius:99px;overflow:hidden}" +
       ".st-pbar i{display:block;height:100%;background:var(--acc);border-radius:99px}" +
       ".st-num{font-family:var(--font-m);font-size:.82rem;text-align:right;white-space:nowrap}" +
@@ -1262,7 +1263,7 @@
     h += '<div class="st-card" style="margin:0"><h2>⏱ Sessions &amp; Sprints</h2>' +
       '<div class="st-mline"><span>Total sessions</span><span></span><span class="st-num"><b>' + sess.n + '</b></span></div>' +
       '<div class="st-mline"><span>Avg / Median / Max session</span><span></span><span class="st-num">' + fmtDur(avgSess) + ' · ' + medBucket + ' · ' + fmtDur(sess.max) + '</span></div>' +
-      '<div class="st-mline"><span>Session length buckets</span><span></span><span class="st-num">' + bLabels.map(function (lb, k) { return lb + ':' + (sess.b[k] || 0); }).join(' ') + '</span></div>' +
+      '<div class="st-mline"><span>Session length buckets</span><span class="st-num st-wide">' + bLabels.map(function (lb, k) { return '<span>' + lb + ': <b>' + (sess.b[k] || 0) + '</b></span>'; }).join('') + '</span></div>' +
       '<div class="st-mline"><span>Focus sprints completed</span><span></span><span class="st-num">' + S.sprintDone + ' / ' + S.sprintStart + ' (' + fmtPct(S.sprintDone, S.sprintStart) + ') · ' + fmtMin(S.sprintSec) + '</span></div>' +
       (S.bestExamPct !== null ? '<div class="st-mline"><span>Best timed exam practice</span><span></span><span class="st-num"><b>' + S.bestExamPct + '%</b></span></div>' : '') +
       ((HUB_BY_ID.eco && (UI.scope === "all" || UI.scope === "eco")) ? '<div class="st-mline"><span>🌿 Eco Tick-all / Study path</span><span></span><span class="st-num">' + S.ecoTickDone + '/' + ECO_TICK_TOTAL + ' (' + fmtPct(S.ecoTickDone, ECO_TICK_TOTAL) + ') · ' + S.ecoPathDone + '/' + ECO_PATH_TOTAL + '</span></div>' : '') +
