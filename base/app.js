@@ -361,7 +361,7 @@ function glossFind(txt){var k=glossKey(txt);if(GLOSS[k])return GLOSS[k];
 function glossify(root){
   if(!root)return;glossBuild();
   $$("b, strong",root).forEach(function(b){
-    if(b.closest(".chk, .sdwrap, button, .opts, .sort, .stack, .box > b:first-child, h1, h2, h3, label, .fb, .gl")||b.classList.contains("gl"))return;
+    if(b.closest(".chk, .sdwrap, .act, button, .opts, .sort, .stack, .box > b:first-child, h1, h2, h3, label, .fb, .gl")||b.classList.contains("gl"))return;
     if(b.parentNode&&b.parentNode.classList&&b.parentNode.classList.contains("box")&&b===b.parentNode.firstElementChild)return;
     var e=glossFind(b.textContent);if(!e)return;
     b.classList.add("gl");b.setAttribute("tabindex","0");b.setAttribute("role","button");b.setAttribute("data-gl",e.term);
@@ -430,7 +430,7 @@ var STOPW=" the and with from that this into only than they them their which wha
 function kw(s){return (String(s).toLowerCase().match(/[a-z0-9]{4,}/g)||[]).filter(function(w){return STOPW.indexOf(w)<0})}
 function txtLen(nodes){return nodes.reduce(function(a,n){return a+(n.textContent||"").length},0)}
 function interactive(nodes){return nodes.some(function(n){return /^(INPUT|SVG|svg|LABEL)$/.test(n.tagName)||(n.querySelector&&n.querySelector("input,button,svg,select"))})}
-var WSEL="input,svg,.sort,[id$=drill],.stack,.seg,.out,.match";
+var WSEL=".act,input,svg,.sort,[id$=drill],.stack,.seg,.out,.match";
 function splitTables(art){
   $$(":scope > .tw",art).forEach(function(tw){
     var tb=$("table",tw);if(!tb)return;var rows=$$("tbody > tr",tb);var tl=(tw.textContent||"").length;if(rows.length<4||tl<700)return;var per=Math.max(2,Math.ceil(rows.length/Math.ceil(tl/600)));
@@ -470,7 +470,7 @@ function drillNag(n){
    step does not count), or, if never highlighted, where it is first written as a whole word */
 function stepText(art){
   var c=art.cloneNode(true);
-  $$(".chk,.sdwrap,.bitebar,[data-gocards]",c).forEach(function(x){x.remove()});
+  $$(".chk,.sdwrap,.act,.bitebar,[data-gocards]",c).forEach(function(x){x.remove()});
   $$("p,li,td,th,tr,h2,h3,h4,div,br,dt,dd,button,summary,figcaption,text",c).forEach(function(x){x.after(" ")});
   function flat(s){return String(s).toLowerCase().replace(/\s+/g," ")}
   return {all:flat(c.textContent),marked:$$("b,strong,dfn,h2,h3,h4,dt,tbody td:first-child",c).map(function(x){return flat(x.textContent)}).join(" | ")};
@@ -624,9 +624,85 @@ function stepDrill(art,n){
   open(ORDER.filter(function(m){return !passed(m)})[0]||"mc");
   return d;
 }
+/* ---------- extra activities: lecture.json "activities" (or topic.ACT): arrange, sort, match ---------- */
+function actCSS(){
+  if(el("actcss"))return;var s=document.createElement("style");s.id="actcss";
+  s.textContent='.act{border:2px solid var(--acc);border-radius:14px;padding:14px 16px;margin:16px 0;background:var(--card)}.act h3{margin:0 0 4px}.act-how{color:var(--mute);font-size:.9rem;margin:0 0 10px}'+
+    '.act-list{display:flex;flex-direction:column;gap:6px}.act-card{display:flex;align-items:center;gap:8px;border:2px solid var(--mute);border-radius:10px;padding:8px 10px;background:var(--card)}'+
+    '.act-card.drag{opacity:.6;border-style:dashed}.act-card.ok{border-color:var(--ok);background:var(--ok-soft)}.act-card.no{border-color:var(--no);background:var(--no-soft)}'+
+    '.act-grip{cursor:grab;touch-action:none;padding:4px 6px;font-size:1.1rem;user-select:none}.act-text{flex:1;user-select:none}.act-card button{border:1px solid var(--line);background:var(--soft);color:var(--ink);border-radius:8px;min-width:36px;min-height:36px;cursor:pointer}'+
+    '.act-pairs{display:grid;grid-template-columns:1fr 1fr;gap:8px}.act-col{display:flex;flex-direction:column;gap:6px}.act-col button{border:2px solid var(--mute);border-radius:10px;padding:9px 10px;background:var(--card);color:var(--ink);text-align:left;cursor:pointer;font:inherit}'+
+    '.act-col button.sel{border-color:var(--acc);background:var(--acc-soft)}.act-col button.ok{border-color:var(--ok);background:var(--ok-soft);cursor:default}.act-col button.no{border-color:var(--no);background:var(--no-soft)}';
+  document.head.appendChild(s);
+}
+function actDone(host,msg,note){
+  var f=$(".fb",host);f.hidden=false;f.className="fb good";f.innerHTML="<b>"+msg+"</b>"+(note?" "+esc(note):"");
+}
+function actArrange(host,a){
+  var items=a.items,order=shuffle(items.slice()),tries=0,won=false;
+  while(items.length>1&&order.join("|")===items.join("|")&&tries++<20)order=shuffle(items.slice());
+  host.innerHTML='<div class="act-list">'+order.map(function(t){return '<div class="act-card"><span class="act-grip" aria-hidden="true">☰</span><span class="act-text">'+esc(t)+'</span><button type="button" data-up aria-label="Move '+esc(t)+' up">▲</button><button type="button" data-down aria-label="Move '+esc(t)+' down">▼</button></div>'}).join("")+'</div>'+
+    '<div class="row" style="margin-top:10px"><button type="button" class="btn" data-check>Check order</button><button type="button" class="ghost" data-again>Shuffle</button></div><div class="fb" hidden></div>';
+  var list=$(".act-list",host),drag=null;
+  function clearMarks(){$$(".act-card",list).forEach(function(c){c.classList.remove("ok","no")});$(".fb",host).hidden=true}
+  host.onclick=function(e){
+    var c=e.target.closest(".act-card");
+    if(e.target.closest("[data-up]")){if(c.previousElementSibling){list.insertBefore(c,c.previousElementSibling);clearMarks()}return}
+    if(e.target.closest("[data-down]")){if(c.nextElementSibling){list.insertBefore(c.nextElementSibling,c);clearMarks()}return}
+    if(e.target.closest("[data-again]")){actArrange(host,a);return}
+    if(!e.target.closest("[data-check]"))return;
+    var right=0;$$(".act-card",list).forEach(function(x,i){var ok=$(".act-text",x).textContent===items[i];x.classList.toggle("ok",ok);x.classList.toggle("no",!ok);if(ok)right++});
+    if(right===items.length){actDone(host,"Perfect order! 🎉",a.done);if(!won){won=true;xp(12,"order solved");confetti()}}
+    else{var f=$(".fb",host);f.hidden=false;f.className="fb bad";f.innerHTML="<b>"+right+" of "+items.length+" in the right place.</b> Move the red ones and check again.";fx(list,"shake")}
+  };
+  /* drag with the mouse anywhere on a card, with a finger by the ☰ handle (so the page still scrolls) */
+  list.onpointerdown=function(e){
+    var c=e.target.closest(".act-card");if(!c||e.target.closest("button"))return;
+    if(e.pointerType!=="mouse"&&!e.target.closest(".act-grip"))return;
+    e.preventDefault();drag=c;c.classList.add("drag");clearMarks();
+    function move(ev){
+      var others=$$(".act-card",list).filter(function(x){return x!==drag});
+      var after=others.filter(function(x){var r=x.getBoundingClientRect();return ev.clientY<r.top+r.height/2})[0];
+      if(after){if(drag.nextElementSibling!==after)list.insertBefore(drag,after)}else if(list.lastElementChild!==drag)list.appendChild(drag);
+    }
+    function up(){if(drag)drag.classList.remove("drag");drag=null;document.removeEventListener("pointermove",move);document.removeEventListener("pointerup",up);document.removeEventListener("pointercancel",up)}
+    document.addEventListener("pointermove",move);document.addEventListener("pointerup",up);document.addEventListener("pointercancel",up);
+  };
+}
+function actMatch(host,a){
+  var left=shuffle(a.pairs.map(function(p,i){return {i:i,t:p[0]}})),right=shuffle(a.pairs.map(function(p,i){return {i:i,t:p[1]}})),sel=null,found=0,miss=0;
+  function col(list,side){return '<div class="act-col">'+list.map(function(x){return '<button type="button" data-side="'+side+'" data-i="'+x.i+'">'+esc(x.t)+'</button>'}).join("")+'</div>'}
+  host.innerHTML='<div class="act-pairs">'+col(left,"l")+col(right,"r")+'</div><div class="fb" hidden></div><button type="button" class="ghost" data-again style="margin-top:8px">Start again</button>';
+  host.onclick=function(e){
+    if(e.target.closest("[data-again]")){actMatch(host,a);return}
+    var b=e.target.closest("[data-side]");if(!b||b.classList.contains("ok"))return;
+    $$("button.no",host).forEach(function(x){x.classList.remove("no")});
+    if(!sel||sel.getAttribute("data-side")===b.getAttribute("data-side")){if(sel)sel.classList.remove("sel");sel=b;b.classList.add("sel");return}
+    var first=sel;sel=null;first.classList.remove("sel");
+    if(first.getAttribute("data-i")===b.getAttribute("data-i")){
+      first.classList.add("ok");b.classList.add("ok");found++;xp(2);
+      if(found===a.pairs.length){actDone(host,miss?"All matched! 🎉":"All matched, no mistakes! 🎉",a.done);xp(8,"pairs solved");if(!miss)confetti()}
+    }else{miss++;first.classList.add("no");b.classList.add("no");fx(b,"shake")}
+  };
+}
+var ACT_HOW={arrange:"Drag the cards (or use ▲▼) into the right order, then check.",sort:"Choose the group for each one.",match:"Tap one on the left, then its partner on the right."};
+function addActivities(art){
+  var list=(CUR&&CUR.ACT)||[],title=art.getAttribute("data-title")||"";
+  list.filter(function(a){return a.step&&title.indexOf(a.step)===0&&ACT_HOW[a.type]}).forEach(function(a){
+    actCSS();
+    var box=document.createElement("section");box.className="act";
+    box.innerHTML='<h3>🧩 '+esc(a.title)+'</h3><p class="act-how">'+ACT_HOW[a.type]+'</p><div class="act-host"></div>';
+    var before=$$(":scope > .chk",art)[0]||$$(":scope > .row",art).filter(function(r){return r.querySelector("[data-gocards]")})[0];
+    art.insertBefore(box,before||null);
+    var host=$(".act-host",box);
+    if(a.type==="arrange")actArrange(host,a);
+    else if(a.type==="match")actMatch(host,a);
+    else GEO.sorter(host,a.items.map(function(x){return [x[0],String(x[1]),x[2]||""]}),a.groups.map(function(g,i){return [String(i),g]}));
+  });
+}
 function makeBites(art){
   var hadWidget=!!art.querySelector(WSEL);
-  splitTables(art);testMe(art);
+  splitTables(art);testMe(art);addActivities(art);
   {var dr=stepDrill(art,steps.indexOf(art));if(dr){var ch=$$(":scope > .chk",art)[0],tl=$$(":scope > .row",art).filter(function(r){return r.querySelector("[data-gocards]")})[0];art.insertBefore(dr,ch||tl||null)}}
   var kids=Array.prototype.slice.call(art.children),h2=kids.shift(),tail=null;
   if(kids.length&&kids[kids.length-1].querySelector&&kids[kids.length-1].querySelector("[data-gocards]"))tail=kids.pop();
@@ -635,7 +711,7 @@ function makeBites(art){
   function push(){if(cur.length){chunks.push(cur);cur=[];len=0}}
   body.forEach(function(nd){
     var tag=nd.tagName.toLowerCase(),box=nd.classList.contains("box"),flow=tag==="p"||tag==="ul"||tag==="ol"||nd.classList.contains("tw")||nd.classList.contains("twg");
-    if(tag==="h3"||nd.classList.contains("sdwrap")||(box&&len>220)||(flow&&len>450))push();
+    if(tag==="h3"||nd.classList.contains("sdwrap")||nd.classList.contains("act")||(box&&len>220)||(flow&&len>450))push();
     cur.push(nd);len+=(nd.textContent||"").length;
   });
   push();

@@ -219,7 +219,7 @@
       h1: esc(L.h1 || L.title),
       start: { lede: inline(L.lede || L.blurb), six: (L.six || []).map(inline) },
       must: L.must || L.short,
-      steps: steps, Q: Q, VOC: VOC, VCON: L.confusable || [], EXPL: L.explain || null,
+      steps: steps, Q: Q, VOC: VOC, VCON: L.confusable || [], EXPL: L.explain || null, ACT: L.activities || null,
       sheet: (L.sheet || []).map(function (s) { return [s[0], s[1], mapCells(s[2])]; }),
       mockNote: L.mockNote,
       cards: cards,
