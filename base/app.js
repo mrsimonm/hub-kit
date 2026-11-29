@@ -544,7 +544,7 @@ function stepDrill(art,n){
     if(CUR===topic&&steps[n]===art&&$(".bitebar",art)&&curStepN()===n){drawBites(n);rail()}
   }
   d.innerHTML='<h3>🎯 Quick drill: words from this step</h3><p style="font-size:.92rem;margin:0 0 8px">'+terms.length+(terms.length>1?' new words':' new word')+', '+WORDS.mc.length+' questions a round (words repeat). Clear '+(ORDER.length===3?'all three rounds':'both rounds')+', every question right, to unlock the next step.'+(ORDER.length===3?' The last round has '+WORDS.all.length+' questions: this step and the earlier ones.':'')+' Flashcards are extra practice.</p><div class="row sdtabs">'+ORDER.map(function(m){return '<button class="ghost" data-sm="'+m+'"></button>'}).join("")+'<button class="ghost" data-sm="fc">Flashcards</button></div><div class="sdarea"></div>';
-  var area=$(".sdarea",d),mode="mc",C=null,F=null,H=null;
+  var area=$(".sdarea",d),mode="mc",C=null,F=null,H=null,streak=0;
   function tabs(cur){
     $$("[data-sm]",$(".sdtabs",d)).forEach(function(b){var m=b.getAttribute("data-sm");b.setAttribute("aria-pressed",m===cur?"true":"false");
       if(m==="fc")return;var open=unlocked(m);b.disabled=!open;b.textContent=(passed(m)?"✓ ":open?"":"🔒 ")+(ORDER.indexOf(m)+1)+" · "+NAME[m]});
@@ -559,10 +559,16 @@ function stepDrill(art,n){
   function open(m){
     if(m==="fc"){fc();return}
     if(!unlocked(m))return;
-    mode=m;
+    mode=m;streak=0;
     if(m==="mc"){C={deck:spread(todo(m))};mcDraw()}
     else{H={m:m,deck:spread(todo(m))};H.n=H.deck.length;hcDraw()}
     tabs(m);
+  }
+  /* streak: from the 2nd right answer in a row, every question gives 1 extra XP; a mistake resets it */
+  function combo(base,ok){
+    if(!ok){streak=0;return ""}
+    streak++;var extra=streak>=2?1:0;xp(base+extra);
+    return extra?' <span class="combo">🔥 '+streak+' in a row · +1 XP</span>':'';
   }
   function mcDraw(){
     if(!C.deck.length){doneBox("mc");return}
@@ -579,9 +585,9 @@ function stepDrill(art,n){
     if(C.answered)return;C.answered=true;
     var v=C.deck.shift(),ok=C.opts[k][1]===v[1];
     $$(".opt",area).forEach(function(x,i){x.disabled=true;if(C.opts[i][1]===v[1])x.classList.add("ok");else if(i===k)x.classList.add("no")});
-    if(ok){xp(5);clear("mc",v,C.deck.length)}else C.deck.splice(Math.min(C.deck.length,2+Math.floor(Math.random()*3)),0,v);
+    var bonus=combo(5,ok);if(ok){clear("mc",v,C.deck.length)}else C.deck.splice(Math.min(C.deck.length,2+Math.floor(Math.random()*3)),0,v);
     var fb=$(".fb",area);fx(fb,ok?"pop":"shake");fb.hidden=false;fb.className="fb "+(ok?"good":"bad");
-    fb.innerHTML=(ok?"<b>Yes.</b> ":"<b>No, it's "+esc(v[1])+".</b> It comes back soon. ")+"<b>"+esc(v[1])+"</b>: "+esc(v[2])+'<div style="margin-top:8px"><button class="btn" data-mcnext>Next →</button></div>';
+    fb.innerHTML=(ok?"<b>Yes.</b>"+bonus+" ":"<b>No, it's "+esc(v[1])+".</b> It comes back soon. ")+"<b>"+esc(v[1])+"</b>: "+esc(v[2])+'<div style="margin-top:8px"><button class="btn" data-mcnext>Next →</button></div>';
   }
   function fc(){tabs("fc");F={deck:shuffle(terms.slice()),flip:false,known:0,rev:F?F.rev:false};fcDraw()}
   function fcDraw(){
@@ -599,7 +605,7 @@ function stepDrill(art,n){
     var inp=$(".hcin",area);inp.focus({preventScroll:true});
   }
   function hcCheck(){var inp=$(".hcin",area);if(!inp||inp.disabled||!inp.value.trim())return;var v=H.deck[0],r=mTypedOk(inp.value,v[1]),fb=$(".fb",area);inp.disabled=true;$("[data-hcok]",area).disabled=true;fb.hidden=false;
-    if(r){H.deck.shift();xp(3);fx(fb,"pop");fb.className="fb good";fb.innerHTML="<b>✓ "+(r===1?"Yes! Spelled: "+esc(v[1]):"Correct!")+"</b>";clear(H.m,v,H.deck.length)}
+    var hb=combo(3,!!r);if(r){H.deck.shift();fx(fb,"pop");fb.className="fb good";fb.innerHTML="<b>✓ "+(r===1?"Yes! Spelled: "+esc(v[1]):"Correct!")+"</b>"+hb;clear(H.m,v,H.deck.length)}
     else{H.again=true;fx($(".typein",area),"shake");fb.className="fb bad";fb.innerHTML="<b>✗ It's "+esc(v[1])+".</b> One mistake: the round starts again from the beginning."}
     fb.innerHTML+='<div style="margin-top:8px"><button class="btn" data-hcnext>'+(r?"Next →":"↺ Start again")+'</button></div>';$("[data-hcnext]",area).focus({preventScroll:true})}
   d.addEventListener("click",function(e){
