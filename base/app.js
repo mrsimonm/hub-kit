@@ -361,7 +361,7 @@ function glossFind(txt){var k=glossKey(txt);if(GLOSS[k])return GLOSS[k];
 function glossify(root){
   if(!root)return;glossBuild();
   $$("b, strong",root).forEach(function(b){
-    if(b.closest(".chk, .sdwrap, button, .opts, .sort, .stack, td.ans, .box > b:first-child, h1, h2, h3, label, .fb, .gl")||b.classList.contains("gl"))return;
+    if(b.closest(".chk, .sdwrap, button, .opts, .sort, .stack, .box > b:first-child, h1, h2, h3, label, .fb, .gl")||b.classList.contains("gl"))return;
     if(b.parentNode&&b.parentNode.classList&&b.parentNode.classList.contains("box")&&b===b.parentNode.firstElementChild)return;
     var e=glossFind(b.textContent);if(!e)return;
     b.classList.add("gl");b.setAttribute("tabindex","0");b.setAttribute("role","button");b.setAttribute("data-gl",e.term);
@@ -389,14 +389,14 @@ GEO.glossWhy=glossWhy;
 /* with a mouse, hovering a word opens its definition too; a click keeps it open */
 var CAN_HOVER=!!(window.matchMedia&&matchMedia("(hover: hover)").matches);
 document.addEventListener("mouseover",function(e){
-  if(!CAN_HOVER)return;var b=e.target.closest(".gl");if(!b||b.contains(e.relatedTarget))return;
+  if(!CAN_HOVER)return;var b=e.target.closest(".gl");if(!b||b.contains(e.relatedTarget)||b.closest(".hide .ans"))return;
   var p=el("glpop");if(p&&!p.hidden&&p.getAttribute("data-pin")==="1")return;
   if(p)p.hidden=true;glossShow(b);p=el("glpop");if(p)p.setAttribute("data-pin","0");
 });
 document.addEventListener("mouseout",function(e){
   var b=e.target.closest(".gl"),p=el("glpop");if(!b||!p||b.contains(e.relatedTarget)||p.getAttribute("data-pin")!=="0")return;p.hidden=true;
 });
-document.addEventListener("click",function(e){var b=e.target.closest(".gl");var p=el("glpop");if(b){e.preventDefault();
+document.addEventListener("click",function(e){var b=e.target.closest(".gl");var p=el("glpop");if(b&&b.closest(".hide .ans"))return;if(b){e.preventDefault();
   if(p&&!p.hidden&&p.getAttribute("data-pin")==="0"&&p.getAttribute("data-for")===(glossFind(b.getAttribute("data-gl"))||{}).term){p.setAttribute("data-pin","1");return}
   glossShow(b);p=el("glpop");if(p)p.setAttribute("data-pin","1");return}if(p&&!p.hidden&&!e.target.closest("#glpop"))p.hidden=true});
 document.addEventListener("keydown",function(e){var p=el("glpop");if(e.key==="Escape"&&p)p.hidden=true;if((e.key==="Enter"||e.key===" ")&&e.target.classList&&e.target.classList.contains("gl")){e.preventDefault();glossShow(e.target)}});
