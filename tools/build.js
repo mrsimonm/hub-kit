@@ -16,6 +16,7 @@ const os = require("os");
 const path = require("path");
 const { spawnSync } = require("child_process");
 
+const { translate } = require("./translate.js");
 const KIT = path.resolve(__dirname, "..");
 const SHELL = path.join(KIT, "shell");
 const HEADER = "Generated from hub-kit/shell, edit there (then run: node ~/Projects/hub-kit/tools/build.js all).";
@@ -55,7 +56,8 @@ function placeholders(hub) {
     TAGLINE: hub.tagline,
     SCHOOL: hub.school,
     BG_COLOR: colors.background || "#10161A",
-    THEME_COLOR: colors.theme || colors.background || "#10161A"
+    THEME_COLOR: colors.theme || colors.background || "#10161A",
+    LANG: hub.lang || ""
   };
 }
 
@@ -95,7 +97,9 @@ function keepGenerated(fresh, current) {
 function render(rel, vals) {
   const src = path.join(SHELL, rel);
   if (!TEXT_EXT.has(path.extname(rel))) return fs.readFileSync(src); // icons: copied as they are
-  return Buffer.from(addHeader(fill(fs.readFileSync(src, "utf8"), vals, rel), rel), "utf8");
+  let text = fill(fs.readFileSync(src, "utf8"), vals, rel);
+  if (!rel.startsWith("tools/")) text = translate(text, rel, vals.LANG); // only hubs with "lang"
+  return Buffer.from(addHeader(text, rel), "utf8");
 }
 
 function buildHub(hubDir, opts) {
@@ -188,7 +192,7 @@ function engineConfig(dir) {
   });
   const cfg = {};
   ["course", "levels", "exam", "mockPoints", "text"].forEach((k) => { if (e[k] !== undefined) cfg[k] = e[k]; });
-  return { modules: e.modules || [], vals, cfg };
+  return { modules: e.modules || [], vals, cfg, lang: e.lang || "" };
 }
 
 function engineFill(text, ec, rel) {
@@ -265,12 +269,15 @@ function buildEngine(dir, opts) {
   };
   files.forEach((rel) => {
     const text = engineFill(fs.readFileSync(path.join(ENGINE, rel), "utf8"), ec, rel);
-    const lines = text.split("\n");
+    const lines = (rel.startsWith("tools/") ? text : translate(text, rel, ec.lang)).split("\n");
     lines.splice(lines[0].startsWith("#!") ? 1 : 0, 0, "/* " + ENGINE_HEADER + " */");
     put(rel, Buffer.from(lines.join("\n"), "utf8"));
   });
   const idx = path.join(dir, "index.html");
-  put("index.html", Buffer.from(engineIndex(fs.readFileSync(idx, "utf8"), ec, label), "utf8"));
+  let page = engineIndex(fs.readFileSync(idx, "utf8"), ec, label);
+  /* engineFill's pattern skips names with digits; filled here only for translated hubs so others stay as they are */
+  if (ec.lang) page = page.split("{{EXAM_H1}}").join(ec.vals.EXAM_H1);
+  put("index.html", Buffer.from(translate(page, "index.html", ec.lang), "utf8"));
   console.log((opts.check ? (changed.length ? "⚠ " : "✓ ") : "✓ ") + label + ": " + (changed.length
     ? (opts.check ? changed.length + " engine file(s) would change: " : "wrote ") + changed.join(", ")
     : "matches the engine"));

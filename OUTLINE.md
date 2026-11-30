@@ -19,6 +19,7 @@ A family hub puts several subject hubs behind one picker, with a `Subjects ▾` 
 |---|---|---|---|---|---|
 | **Study Hub** | Simon | Bio, Eco, Geology | https://mrsimonm.github.io/study-hub/ | `mrsimonm/study-hub` | `studyHub.*` |
 | **Margo's Study Hub** | Margo | Statistics, Micro, Op Man | https://mrsimonm.github.io/margo-hub/ | `mrsimonm/margo-hub` | `margoHub.*` |
+| **Lenka's Study Hub** | Lenka | Úvod do psychoterapie, Základy neurověd (Czech) | https://mrsimonm.github.io/lenka-hub/ | `mrsimonm/lenka-hub` | `lenkaHub.*` |
 
 Their hub-level files (picker, switcher, offline cache, Study Cat, stats, sign-in) all come from [shell/](shell/) in this kit. See GUIDE.md, section 7.
 
