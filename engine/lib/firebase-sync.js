@@ -82,11 +82,36 @@
   function register(x) { EXTRAS.push(x); }
   function extrasDoc() { var o = {}; EXTRAS.forEach(function (x) { o[x.key] = x.get(); }); return o; }
 
+  /* The cloud rules allow at most 100 entries in state.games. Quick-drill progress has one entry per word,
+     so in the cloud every "drill|<topic>|…" entry is kept inside one map per topic. */
+  function packState(s) {
+    if (!s || !s.games) return s;
+    var g = {}, o = Object.assign({}, s);
+    Object.keys(s.games).forEach(function (k) {
+      var m = /^drill\|([^|]+)\|(.+)$/.exec(k);
+      if (m) { var key = "drill|" + m[1]; if (!g[key] || typeof g[key] !== "object") g[key] = {}; g[key][m[2]] = s.games[k]; }
+      else g[k] = s.games[k];
+    });
+    o.games = g;
+    return o;
+  }
+  function unpackState(s) {
+    if (!s || !s.games) return s;
+    var g = {}, o = Object.assign({}, s);
+    Object.keys(s.games).forEach(function (k) {
+      var v = s.games[k];
+      if (/^drill\|[^|]+$/.test(k) && v && typeof v === "object") Object.keys(v).forEach(function (r) { g[k + "|" + r] = v[r]; });
+      else g[k] = v;
+    });
+    o.games = g;
+    return o;
+  }
+
   function pushCloud(state) {
     if (!db || !user) return;
     setStatus("saving");
     var doc = extrasDoc();
-    doc.state = state;
+    doc.state = packState(state);
     doc.updatedAt = firebase.firestore.FieldValue.serverTimestamp();
     db.collection("users").doc(user.uid).set(doc).then(function () {
       setStatus("synced");
@@ -111,7 +136,7 @@
     unsub = ref.onSnapshot(function (snap) {
       if (snap.metadata && snap.metadata.hasPendingWrites) return;
       var data = (snap.exists && snap.data()) || {};
-      var cloud = data.state;
+      var cloud = unpackState(data.state);
       var local = window.GEO && window.GEO._getState ? window.GEO._getState() : null;
       if (first) {
         first = false;
