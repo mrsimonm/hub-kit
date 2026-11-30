@@ -636,7 +636,7 @@ function stepDrill(art,n){
   function hcCheck(){var inp=$(".hcin",area);if(!inp||inp.disabled||!inp.value.trim())return;var v=H.deck[0],r=mTypedOk(inp.value,v[1]),fb=$(".fb",area);inp.disabled=true;$("[data-hcok]",area).disabled=true;fb.hidden=false;
     var hb=combo(3,!!r);if(r){H.deck.shift();fx(fb,"pop");fb.className="fb good";fb.innerHTML="<b>✓ "+(r===1?"Yes! Spelled: "+esc(v[1]):"Correct!")+"</b>"+hb;clear(H.m,v,H.deck.length)}
     else{H.again=true;fx($(".typein",area),"shake");fb.className="fb bad";fb.innerHTML="<b>✗ It's "+esc(v[1])+".</b> One mistake: the round starts again from the beginning."}
-    fb.innerHTML+='<div style="margin-top:8px"><button class="btn" data-hcnext>'+(r?"Next →":"↺ Start again")+'</button></div>';$("[data-hcnext]",area).focus({preventScroll:true})}
+    fb.innerHTML+='<div style="margin-top:8px"><button class="btn" data-hcnext>'+(r?"Next →":"↺ Start again")+'</button></div>';$("[data-hcnext]",area).focus({preventScroll:true});if(r===1)spellLock(v[1],function(){var b=$("[data-hcnext]",area);if(b)b.focus({preventScroll:true})})}
   d.addEventListener("click",function(e){
     var sm=e.target.closest("[data-sm]");if(sm){open(sm.getAttribute("data-sm"));return}
     var mk=e.target.closest("[data-mck]");if(mk){mcPick(+mk.getAttribute("data-mck"));return}
@@ -1158,7 +1158,7 @@ function typeGame(box){
     function fin(ok,typo){var fb=$(".fb",box);fb.hidden=false;fb.className="fb "+(ok?"good":"bad");
       fb.innerHTML=(ok?"<b>✓ Yes!</b> "+(typo?"(spelled <b>"+esc(v[1])+"</b>) ":""):"<b>✗ It's "+esc(v[1])+".</b> ")+'<div style="margin-top:8px"><button class="btn" id="tynext">Next</button></div>';
       if(ok){score++;xp(hintN?2:4)}else{again.push(v)}fx($(".typein",box),ok?"pop":"shake");
-      inp.disabled=true;el("tyok").disabled=true;el("tyhint").disabled=true;el("tyskip").disabled=true;var nb=el("tynext");nb.focus();nb.onclick=function(){i++;draw()}}
+      inp.disabled=true;el("tyok").disabled=true;el("tyhint").disabled=true;el("tyskip").disabled=true;var nb=el("tynext");nb.focus();nb.onclick=function(){i++;draw()};if(typo)spellLock(v[1],function(){nb.focus()})}
     function check(){var a=normT(inp.value);if(!a)return;var vs=variants(v[1]),exact=vs.indexOf(a)>=0,close=!exact&&vs.some(function(x){return lev(a,x)<=Math.max(1,Math.floor(x.length/6))});
       if(exact||close)fin(true,close);else{fx(inp,"shake");el("tyh").textContent="Not quite. Try again, or use a hint."}}
     el("tyok").onclick=check;inp.onkeydown=function(e){if(e.key==="Enter")check()};
@@ -1225,6 +1225,43 @@ function mNorm(s){return normT(String(s).replace(/[–—-]/g," ").replace(/\bto
 function mTypedOk(a,want){a=mNorm(a);if(!a)return 0;var vs=variants(want).map(mNorm).concat([mNorm(want)]);if(vs.indexOf(a)>=0)return 2;
   if(/\d/.test(want))return 0;return vs.some(function(x){return lev(a,x)<=(x.length<=6?1:2)})?1:0}
 
+/* Spelling lock: when a typo is let through, the word must be typed correctly 10 times in a row.
+   It is readable until the first correct try, then blurred; a mistake goes back to 0 and shows it again. */
+var SPELL_N=10,SPELL=null;
+function spellPlain(s){return String(s).replace(/[₀-₉]/g,function(d){return String(d.charCodeAt(0)-8320)})}
+function spellOk(typed,word){return mTypedOk(spellPlain(typed),spellPlain(word))===2}
+function spellStep(n,ok){return ok?n+1:0}
+function spellLock(word,done){
+  if(SPELL||!mNorm(spellPlain(word))){if(done)done();return}
+  if(!el("spellcss")){var s=document.createElement("style");s.id="spellcss";
+    s.textContent=".spell{position:fixed;inset:0;z-index:60;background:var(--card,#fff);color:var(--ink,#111);display:flex;padding:16px;overflow:auto}.spell-in{margin:auto;width:100%;max-width:520px;text-align:center}.spell-word{font-size:2rem;font-weight:800;margin:16px 0;overflow-wrap:anywhere;user-select:none;-webkit-user-select:none}.spell-word.blur{filter:blur(9px)}.spell-n{font-weight:700;min-height:1.5em}.spell-row{display:flex;gap:8px}.spell-row input{flex:1;min-width:0;font:inherit;font-size:16px;padding:10px;border:2px solid var(--mute,#666);border-radius:10px;background:var(--card,#fff);color:inherit}";
+    document.head.appendChild(s)}
+  var box=document.createElement("div");box.className="spell";box.setAttribute("role","dialog");box.setAttribute("aria-modal","true");box.setAttribute("aria-label","Spelling practice");
+  box.innerHTML='<div class="spell-in"><h2>✏️ Spelling practice</h2><p>You made a spelling mistake. Type the word correctly <b>'+SPELL_N+' times in a row</b>.</p><p class="spell-word">'+esc(word)+'</p><p class="spell-n" aria-live="polite"></p><div class="spell-row"><input autocomplete="off" autocorrect="off" autocapitalize="off" spellcheck="false" aria-label="Type the word"><button type="button" class="btn">Check</button></div></div>';
+  var n=0,inp=box.querySelector("input"),shown=box.querySelector(".spell-word"),count=box.querySelector(".spell-n");
+  function paint(msg){count.textContent=n+" / "+SPELL_N+(msg?" · "+msg:"");shown.classList.toggle("blur",n>0)}
+  /* nothing behind the window may react to the keyboard or take the focus */
+  function keys(e){
+    e.stopImmediatePropagation();
+    if(e.key==="Enter"){e.preventDefault();if(!e.repeat)submit()}
+    else if(e.key==="Tab"){e.preventDefault();inp.focus()}
+    else if(document.activeElement!==inp)inp.focus();
+  }
+  function trap(e){if(!box.contains(e.target))inp.focus()}
+  function close(){window.removeEventListener("keydown",keys,true);document.removeEventListener("focusin",trap);box.remove();SPELL=null;if(done)done()}
+  function submit(){
+    if(!inp.value.trim())return;
+    var ok=spellOk(inp.value,word);n=spellStep(n,ok);inp.value="";
+    if(n>=SPELL_N){close();return}
+    paint(ok?"":"Not quite, back to 0. Look at the word again.");if(!ok)fx(inp,"shake");inp.focus();
+  }
+  inp.onpaste=inp.ondrop=function(e){e.preventDefault()};
+  box.querySelector("button").onclick=submit;
+  SPELL=box;document.body.appendChild(box);paint("");
+  window.addEventListener("keydown",keys,true);document.addEventListener("focusin",trap);
+  inp.focus();
+}
+
 /* -- session -- */
 var MS=null;
 function mBuildQueue(mode){
@@ -1265,7 +1302,8 @@ function mAnswer(ok,note,typo){
     if(e.need>0)MS.q.splice(Math.min(MS.q.length,4+Math.floor(Math.random()*3)),0,e);
     xp(MS.combo>=5?5:3);fx($(".qtext",box),"pop");
     fb.hidden=false;fb.className="fb good";fb.innerHTML="<b>✓ "+(typo?"Yes! Spelled: "+esc(T.right):"Correct!")+"</b>"+(T.type==="tf"&&!T.truth||typo?" "+T.fb:"");
-    setTimeout(function(){if(MS&&el("mbox").contains(fb))mNext()},typo||T.type==="tf"&&!T.truth?1600:650);
+    var go=function(){if(MS&&el("mbox").contains(fb))mNext()};
+    if(typo)spellLock(T.ans,go);else setTimeout(go,T.type==="tf"&&!T.truth?1600:650);
   }else{MS.combo=0;MS.wrong++;MS.first[e.it.id]=1;
     if(MS.kind==="round"){var m2=mst(CUR);m2.got[e.it.id]=0;save();var tg=MSTAR[MS.star].tgt;MS.total+=tg-e.need;e.need=tg}
     MS.q.splice(Math.min(MS.q.length,3+Math.floor(Math.random()*3)),0,e);
