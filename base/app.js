@@ -630,12 +630,12 @@ function stepDrill(art,n){
     if(H.again)H={m:H.m,deck:spread(WORDS[H.m].slice()),n:WORDS[H.m].length};
     if(!H.deck.length){if(H.n)xp(H.n*2+5,"hardcore");doneBox(H.m,H.n?'<br>No mistakes. 🔥':'');return}
     var v=H.deck[0];
-    area.innerHTML='<p style="font-size:.88rem;color:var(--mute)">'+NAME[H.m]+' · <b>'+H.deck.length+'</b> left · no options, no hints. Type the word. One mistake starts over.</p><p class="qtext">'+esc(v[2])+'</p><div class="typein"><input class="hcin" autocomplete="off" autocapitalize="off" spellcheck="false" placeholder="Type the term…" aria-label="Your answer"><button class="btn" data-hcok>Check</button></div><div class="fb" hidden></div>';
+    area.innerHTML='<p style="font-size:.88rem;color:var(--mute)">'+NAME[H.m]+' · <b>'+H.deck.length+'</b> left · no options, no hints. Type the word. A wrong word starts over, a spelling slip does not.</p><p class="qtext">'+esc(v[2])+'</p><div class="typein"><input class="hcin" autocomplete="off" autocapitalize="off" spellcheck="false" placeholder="Type the term…" aria-label="Your answer"><button class="btn" data-hcok>Check</button></div><div class="fb" hidden></div>';
     var inp=$(".hcin",area);inp.focus({preventScroll:true});
   }
-  function hcCheck(){var inp=$(".hcin",area);if(!inp||inp.disabled||!inp.value.trim())return;var v=H.deck[0],r=mTypedOk(inp.value,v[1]),fb=$(".fb",area);inp.disabled=true;$("[data-hcok]",area).disabled=true;fb.hidden=false;
+  function hcCheck(){var inp=$(".hcin",area);if(!inp||inp.disabled||!inp.value.trim())return;var v=H.deck[0],r=hcRead(inp.value,v[1]),fb=$(".fb",area);inp.disabled=true;$("[data-hcok]",area).disabled=true;fb.hidden=false;
     var hb=combo(3,!!r);if(r){H.deck.shift();fx(fb,"pop");fb.className="fb good";fb.innerHTML="<b>✓ "+(r===1?"Yes! Spelled: "+esc(v[1]):"Correct!")+"</b>"+hb;clear(H.m,v,H.deck.length)}
-    else{H.again=true;fx($(".typein",area),"shake");fb.className="fb bad";fb.innerHTML="<b>✗ It's "+esc(v[1])+".</b> One mistake: the round starts again from the beginning."}
+    else{H.again=true;fx($(".typein",area),"shake");fb.className="fb bad";fb.innerHTML="<b>✗ It's "+esc(v[1])+".</b> Wrong word: the round starts again from the beginning."}
     fb.innerHTML+='<div style="margin-top:8px"><button class="btn" data-hcnext>'+(r?"Next →":"↺ Start again")+'</button></div>';$("[data-hcnext]",area).focus({preventScroll:true});if(r===1)spellLock(v[1],function(){var b=$("[data-hcnext]",area);if(b)b.focus({preventScroll:true})})}
   d.addEventListener("click",function(e){
     var sm=e.target.closest("[data-sm]");if(sm){open(sm.getAttribute("data-sm"));return}
@@ -1225,6 +1225,16 @@ function mNorm(s){return normT(String(s).replace(/[–—-]/g," ").replace(/\bto
 function mTypedOk(a,want){a=mNorm(a);if(!a)return 0;var vs=variants(want).map(mNorm).concat([mNorm(want)]);if(vs.indexOf(a)>=0)return 2;
   if(/\d/.test(want))return 0;return vs.some(function(x){return lev(a,x)<=(x.length<=6?1:2)})?1:0}
 
+/* Hardcore: only a wrong word restarts the round. A bigger spelling slip is still the same word,
+   but typing another word of the lecture is wrong even when it looks alike (Mesozoic, Cenozoic). */
+function hcRead(typed,want){
+  var a=mNorm(spellPlain(typed)),r=mTypedOk(typed,want);
+  if(r===2||spellOk(typed,want))return 2;
+  if(!a||CUR.VOC.some(function(x){return x[1]!==want&&mNorm(spellPlain(x[1]))===a}))return 0;
+  if(r===1)return 1;
+  if(/\d/.test(want))return 0;
+  return variants(want).map(mNorm).concat([mNorm(want)]).some(function(x){return x.length>3&&lev(a,x)<=Math.max(2,Math.floor(x.length/4))})?1:0;
+}
 /* Spelling lock: when a typo is let through, the word must be typed correctly 5 times in a row.
    It is readable until the first correct try, then blurred; a mistake goes back to 0 and shows it again. */
 var SPELL_N=5,SPELL=null;
