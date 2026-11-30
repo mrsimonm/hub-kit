@@ -80,7 +80,7 @@ A family hub (`study-hub`, `margo-hub`) bundles several subject hubs into one ap
 
 Each family hub only keeps its own settings:
 
-- `hub.json`: `id` (folder name, also the offline-cache name), `name`, `short`, `prefix` (storage keys, e.g. `studyHub`; **never change it**, or people lose their progress and Study Cat), `description`, `tagline`, `school`, `colors`, `firebaseProject`.
+- `hub.json`: `id` (folder name, also the offline-cache name), `name`, `short`, `prefix` (storage keys, e.g. `studyHub`; **never change it**, or people lose their progress and Study Cat), `description`, `tagline`, `school`, `colors`, `firebaseProject`. Optional `tools`: extra pages of the hub itself (not subjects, e.g. study-hub's `memo/` Memorisation page), each `{id, name, icon, href, color, eyebrow, desc, note, only}`. They get a picker tile and a `Subjects ▾` entry. `only` is a list of Firebase uids that see the entry (`[]` = nobody); leave it out to show it to everyone. It only hides the entry: the page still opens for anyone with the link.
 - `subjects.json`: one entry per subject (`id`, `name`, `short`, `icon`, `code`, `sub`, `desc`, `note`, `color`, `key`, `src`, `course`). Optional: `hubDoc` (Firestore doc; `""` means the old `users/{uid}` location, used by Geology), `examKey` (default `exam40`), `catalogStatic` (lectures that are old JS files, not in `course.json`), `extraShell` (extra files for the offline cache).
 
 **Shell change** (looks, picker, switcher, Study Cat, stats, sign-in):
