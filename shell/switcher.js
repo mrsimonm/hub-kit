@@ -6,6 +6,7 @@
 
   /* HUB:BEGIN */
   var HUBS = [];
+  var TOOLS = [];
   /* HUB:END */
 
   window.STUDY_HUBS = HUBS;
@@ -179,6 +180,14 @@
         '<span class="hubsw-sub">' + h.sub + '</span>' +
         '<span class="hubsw-meta">' + esc(readStats(h)) + '</span>' +
         '</a>';
+    });
+    /* hub.json tools: an "only" list shows the entry just for those signed-in accounts */
+    var me = window.GEOSync && GEOSync.info && GEOSync.info().user;
+    (typeof TOOLS !== "undefined" ? TOOLS : []).forEach(function (t) {
+      if (t.only && !(me && t.only.indexOf(me.uid) >= 0)) return;
+      html += '<a class="hubsw-item" role="menuitem" href="../' + esc(t.href) + '" style="--sw-c:' + t.tint + '">' +
+        '<span class="hubsw-row"><span aria-hidden="true">' + t.icon + '</span><b>' + esc(t.name) + '</b></span>' +
+        '<span class="hubsw-sub">' + esc(t.sub) + '</span></a>';
     });
     html += authBlockHtml();
     html += '<div style="display:grid;grid-template-columns:1fr 1fr;gap:6px"><button type="button" class="hubsw-all" role="menuitem" data-hub-stats="1" style="background:none;cursor:pointer">📊 Statistics</button><a class="hubsw-all" role="menuitem" data-hub-pick="1" href="../?pick=1">🏠 All subjects</a></div>';

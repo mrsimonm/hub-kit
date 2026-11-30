@@ -35,6 +35,19 @@ function readSubjects() {
   return JSON.parse(fs.readFileSync(SUBJECTS_PATH, "utf8"));
 }
 
+/* Optional hub.json "tools": extra pages of the family hub itself (not subjects), shown as a picker tile
+   and in the Subjects menu. Fields: id, name, icon, href (relative to the hub root), color, eyebrow, desc, note.
+   "only": list of Firebase uids that see the entry ([] = nobody); leave it out to show it to everyone.
+   This only hides the entry; the page itself still opens for anyone who has the link. */
+function readTools() {
+  try {
+    const h = JSON.parse(fs.readFileSync(path.join(ROOT, "hub.json"), "utf8"));
+    return Array.isArray(h.tools) ? h.tools.filter((t) => t && t.id && t.href) : [];
+  } catch (e) {
+    return [];
+  }
+}
+
 function writeSubjects(list) {
   fs.writeFileSync(SUBJECTS_PATH, JSON.stringify(list, null, 2) + "\n", "utf8");
 }
@@ -178,6 +191,12 @@ function generateSwitcherJs(subjects) {
     lines.push(`    }${comma}`);
   });
   lines.push("  ];");
+  const tools = readTools().map((t) => {
+    const o = { id: t.id, name: t.name || t.id, icon: t.icon || "", href: t.href, tint: t.color || "var(--acc)", sub: t.eyebrow || t.desc || "" };
+    if (Array.isArray(t.only)) o.only = t.only;
+    return o;
+  });
+  lines.push("  var TOOLS = " + JSON.stringify(tools) + ";");
   fs.writeFileSync(p, replaceJsBlock(fs.readFileSync(p, "utf8"), lines, 0), "utf8");
 }
 
@@ -204,6 +223,15 @@ function generateIndexHtml(subjects) {
     tileLines.push(`      <span class="tt"><span aria-hidden="true">${h.icon}</span>${escHtml(h.name)}</span>`);
     tileLines.push(`      <span class="ts">${escHtml(desc)}</span>`);
     tileLines.push(`      <span class="st"><span class="meta">${escHtml(h.note)}</span></span>`);
+    tileLines.push(`    </a>`);
+  });
+  readTools().forEach((t) => {
+    const only = Array.isArray(t.only) ? ` data-only="${escHtml(t.only.join(" "))}" hidden` : "";
+    tileLines.push(`    <a class="tile" data-tool="${escHtml(t.id)}" href="./${escHtml(t.href)}" style="--tc:${escHtml(t.color || "var(--acc)")}"${only}>`);
+    tileLines.push(`      <span class="tn">${escHtml(t.eyebrow || "")}</span>`);
+    tileLines.push(`      <span class="tt"><span aria-hidden="true">${t.icon || ""}</span>${escHtml(t.name || t.id)}</span>`);
+    tileLines.push(`      <span class="ts">${escHtml(t.desc || "")}</span>`);
+    tileLines.push(`      <span class="st"><span class="meta">${escHtml(t.note || "")}</span></span>`);
     tileLines.push(`    </a>`);
   });
   html = replaceHtmlBlock(html, tileLines, 0);

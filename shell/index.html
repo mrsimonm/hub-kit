@@ -76,6 +76,7 @@ main{max-width:880px;margin:0 auto;padding:24px 16px 64px}
 .tiles{display:grid;gap:14px;grid-template-columns:repeat(auto-fit,minmax(250px,1fr));margin:20px 0}
 a.tile{display:flex;flex-direction:column;gap:6px;text-align:left;background:var(--card);border:1px solid var(--line);border-top:6px solid var(--tc,var(--acc));border-radius:14px;padding:16px 18px;color:var(--ink);text-decoration:none}
 a.tile:hover{border-color:var(--tc,var(--acc));background:var(--soft)}
+a.tile[hidden]{display:none}
 .tile .tn{font-size:.78rem;letter-spacing:.07em;text-transform:uppercase;color:var(--tc,var(--mute));font-weight:700}
 .tile .tt{font-family:var(--font-d);font-size:1.35rem;font-weight:700;line-height:1.2;display:flex;align-items:center;gap:8px}
 .tile .ts{color:var(--mute);font-size:.92rem}
@@ -250,6 +251,11 @@ body.catopen{overflow:hidden}
     GEOSync.init();
     if (GEOSync.subscribe) {
       GEOSync.subscribe(function (info) {
+        /* hub.json tools with an "only" list: show the tile just for those signed-in accounts */
+        [].forEach.call(document.querySelectorAll("[data-only]"), function (el) {
+          var ids = (el.getAttribute("data-only") || "").split(" ").filter(Boolean);
+          el.hidden = !(info && info.user && ids.indexOf(info.user.uid) >= 0);
+        });
         if (info && info.user && window.STUDY_HUBS_PREVIEW) {
           window.STUDY_HUBS_PREVIEW(info, refreshCards);
         }
