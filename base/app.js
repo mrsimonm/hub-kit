@@ -1225,9 +1225,9 @@ function mNorm(s){return normT(String(s).replace(/[–—-]/g," ").replace(/\bto
 function mTypedOk(a,want){a=mNorm(a);if(!a)return 0;var vs=variants(want).map(mNorm).concat([mNorm(want)]);if(vs.indexOf(a)>=0)return 2;
   if(/\d/.test(want))return 0;return vs.some(function(x){return lev(a,x)<=(x.length<=6?1:2)})?1:0}
 
-/* Spelling lock: when a typo is let through, the word must be typed correctly 10 times in a row.
+/* Spelling lock: when a typo is let through, the word must be typed correctly 5 times in a row.
    It is readable until the first correct try, then blurred; a mistake goes back to 0 and shows it again. */
-var SPELL_N=10,SPELL=null;
+var SPELL_N=5,SPELL=null;
 function spellPlain(s){return String(s).replace(/[₀-₉]/g,function(d){return String(d.charCodeAt(0)-8320)})}
 function spellOk(typed,word){return mTypedOk(spellPlain(typed),spellPlain(word))===2}
 function spellStep(n,ok){return ok?n+1:0}
