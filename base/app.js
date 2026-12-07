@@ -585,7 +585,7 @@ function stepDrill(art,n){
     if(m===ORDER[ORDER.length-1]&&d.isConnected){confetti();toast("Quick drill complete. Next step unlocked!",true)}
     if(CUR===topic&&steps[n]===art&&$(".bitebar",art)&&curStepN()===n){drawBites(n);rail()}
   }
-  d.innerHTML='<h3>Quick drill: words from this step</h3><p style="font-size:.92rem;margin:0 0 8px">'+terms.length+(terms.length>1?' new words':' new word')+', '+WORDS.mc.length+' questions a round (words repeat). Clear '+(ORDER.length===3?'all three rounds':'both rounds')+', every question right, to unlock the next step.'+(ORDER.length===3?' The last round has '+WORDS.all.length+' questions: this step and the earlier ones.':'')+' Flashcards are extra practice.</p><div class="row sdtabs">'+ORDER.map(function(m){return '<button class="ghost" data-sm="'+m+'"></button>'}).join("")+'<button class="ghost" data-sm="fc">Flashcards</button></div><div class="sdarea"></div>';
+  d.innerHTML='<div class="sdhead"><h3>Quick drill: words from this step</h3><button class="ghost notesbtn" data-notes>'+(art.classList.contains("notes-off")?"Show notes":"Hide notes")+'</button></div><p style="font-size:.92rem;margin:0 0 8px">'+terms.length+(terms.length>1?' new words':' new word')+', '+WORDS.mc.length+' questions a round (words repeat). Clear '+(ORDER.length===3?'all three rounds':'both rounds')+', every question right, to unlock the next step.'+(ORDER.length===3?' The last round has '+WORDS.all.length+' questions: this step and the earlier ones.':'')+' Flashcards are extra practice.</p><div class="row sdtabs">'+ORDER.map(function(m){return '<button class="ghost" data-sm="'+m+'"></button>'}).join("")+'<button class="ghost" data-sm="fc">Flashcards</button></div><div class="sdarea"></div>';
   var area=$(".sdarea",d),mode="mc",C=null,F=null,H=null,streak=0;
   function tabs(cur){
     $$("[data-sm]",$(".sdtabs",d)).forEach(function(b){var m=b.getAttribute("data-sm");b.setAttribute("aria-pressed",m===cur?"true":"false");
@@ -780,11 +780,14 @@ function drawBites(n,scroll){
   var r=full?N:Math.max(1,Math.min(N,+st.bites[n]||1));
   el("v-learn").classList.toggle("full",full);el("fulltoggle").textContent=full?"Bite-size mode":"Show whole step";
   bites.forEach(function(b,i){b.hidden=i>=r});
-  $(".pips",art).innerHTML=N>1?bites.map(function(b,i){return '<i class="'+(i<r?"on":"")+'"></i>'}).join("")+'<span style="font-size:.8rem;color:var(--mute);margin-left:6px">bit '+r+' of '+N+'</span>':"";
+  var hasTest=bites.slice(0,r).some(function(b){return b.querySelector(".chk,.act,.sdwrap")}),nbtn=hasTest?'<button class="ghost notesbtn" data-notes style="margin-left:auto">'+(art.classList.contains("notes-off")?"Show notes":"Hide notes")+'</button>':"";
+  $(".pips",art).innerHTML=(N>1?bites.map(function(b,i){return '<i class="'+(i<r?"on":"")+'"></i>'}).join("")+'<span style="font-size:.8rem;color:var(--mute);margin-left:6px">bit '+r+' of '+N+'</span>':"")+nbtn;
   var tail=$(".steptail",art);if(tail)tail.hidden=!full;
   var bar=$(".bitebar",art),last=bites[r-1];
   var open=$$(".chk",last).filter(function(c){var f=$(".fb",c);return f&&f.hidden});
   var sp=canSpeak()?'<button class="speak" data-speak aria-pressed="false">Read aloud</button>':'';
+  /* a test is on screen: offer to hide the notes so the answer cannot just be looked up */
+  if(hasTest)sp+='<button class="ghost notesbtn" data-notes>'+(art.classList.contains("notes-off")?"Show notes":"Hide notes")+'</button>';
   var isLastStep=n===steps.length-1,MORE=["Got it, next bit →","Okay, more →","Next bit →","Keep going →"];
   if(full){bar.hidden=true}
   else{bar.hidden=false;
@@ -798,6 +801,7 @@ el("steps").addEventListener("click",function(e){
   var n=curStepN(),st=tp(CUR.id);
   if(e.target.closest("[data-more]")){stopSpeak();st.bites[n]=Math.max(1,+st.bites[n]||1)+1;save();xp(3);drawBites(n,true);return}
   if(e.target.closest("[data-stepnext]")){stopSpeak();el("next").click();return}
+  var nb=e.target.closest("[data-notes]");if(nb){var na=nb.closest(".step");if(!na)return;var off=na.classList.toggle("notes-off");$$("[data-notes]",na).forEach(function(x){x.textContent=off?"Show notes":"Hide notes"});toast(off?"Notes hidden. Answer from memory.":"Notes shown");return}
   var sb=e.target.closest("[data-speak]");if(sb){var bs=$$(".bite",steps[n]).filter(function(b){return !b.hidden}),b=bs[bs.length-1];
     var t=(n===0||bs.length===1?steps[n].querySelector("h2").textContent+". ":"")+Array.prototype.slice.call(b.childNodes).filter(function(x){return !(x.classList&&x.classList.contains("chk"))}).map(function(x){return x.textContent}).join(". ");speak(t,sb)}
 });

@@ -214,7 +214,7 @@ button.hudchip.on{background:var(--acc);color:var(--acc-ink);border-color:var(--
 .bitebar .wait{font-size:.9rem;color:var(--teach);font-weight:700}
 .pips{display:flex;gap:4px;align-items:center;flex-wrap:wrap;margin:-6px 0 12px}
 .pips i{width:18px;height:9px;border-radius:99px;background:var(--soft);border:1.5px solid var(--mute)} .pips i.on{background:var(--acc);border-color:var(--acc)}
-.full .pips{display:none}
+.full .pips i,.full .pips>span{display:none}.full .pips:not(:has(button)){display:none}
 .speak{border:1px solid var(--line);background:var(--card);border-radius:9px;padding:6px 10px;font-size:.88rem;font-weight:700}
 .speak[aria-pressed="true"]{background:var(--acc);color:var(--acc-ink)}
 .toasts{position:fixed;left:50%;transform:translateX(-50%);bottom:84px;z-index:40;display:flex;flex-direction:column;gap:6px;align-items:center;pointer-events:none}
@@ -361,7 +361,8 @@ button.hudchip.on{background:var(--acc);color:var(--acc-ink);border-color:var(--
 .top-in{position:relative}
 @media (prefers-reduced-motion: reduce){.bite,.toast,.pop,.shake,.confetti i{animation:none!important}}
 .tmbar{margin:10px 0 -4px}.tmbar .ghost{font-size:.85rem;padding:4px 10px}
-.sdwrap{border:1.5px solid var(--acc);border-radius:14px;padding:12px 14px;margin:14px 0;background:var(--acc-soft)}.sdwrap h3{margin-top:0}
+.sdwrap{border:1.5px solid var(--acc);border-radius:14px;padding:12px 14px;margin:14px 0;background:var(--acc-soft)}.sdwrap h3{margin-top:0}.sdhead{display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap}.sdhead h3{margin:0}.notesbtn{font-size:.85rem}
+.step.notes-off .bite>:not(.chk):not(.act):not(.sdwrap){display:none}.pips .notesbtn{padding:4px 10px}
 .mstars{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:10px;margin:14px 0}
 .mstar{border:1.5px solid var(--line);border-radius:14px;padding:12px;background:var(--card);display:flex;flex-direction:column;gap:3px}
 .mstar .ms{font-size:1.05rem;letter-spacing:1px}.mstar small{color:var(--mute);font-size:.8rem}.mstar .mst{font-weight:700;color:var(--ink)}
