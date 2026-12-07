@@ -22,6 +22,18 @@ Every lesson in this hub is in the data format.
 
 A broken lecture never breaks the app. It is skipped and a red notice at the top says why.
 
+## Every word explained (a rule)
+
+Every word a student reads while being tested can be hovered or tapped for a short explanation: questions, answer options, feedback, flashcards, fill-the-gap facts and tick-all drills. `lib/wordhelp.js` finds the explanation in the lecture's `vocab`, its `explain` list, or `lib/words.js`.
+
+When you add or change a lecture:
+
+1. Run `node tools/validate.js`. Every word with no explanation is an `ERROR`.
+2. Add each one to `lib/words.js` under the lecture id (`"t7": { "word": "explanation" }`), or under `all` if several lectures use it. A word any secondary-school student knows goes in `plain` instead.
+3. Write one short sentence in plain words, with facts from the slides. **Explain the word, never the answer.** The explanation must not name or describe the right answer or any option. Example: in "chromosome count of the basic ancestral set" (answer: monoploid number), explain "ancestral set" without saying "monoploid" or "single".
+
+Before the student answers, the app also holds back any explanation that shares key words with the options, and the term a short "What is X?" question asks about. Write explanations safe anyway.
+
 ## lecture.json
 
 | Field | Required | Meaning |

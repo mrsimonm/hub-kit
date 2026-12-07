@@ -18,6 +18,7 @@ Rules:
 - `six`: 3 to 6 takeaways. `must`: the key topic name.
 - Add `cards`, `names` and `sheet` only if the material has a natural list or table (e.g. a set of rock types); otherwise leave them out.
 - Plain `&`, no HTML. JSON must be valid (double quotes, no trailing commas).
+- After the two files, list every technical word used in questions, options, facts and cards that is not already a `vocab` term, each with a one-sentence explanation that does not give away any answer. These go into `lib/words.js`.
 - Finish by listing anything you were unsure about.
 
 Then add `"lectures/t{N}"` to the course's `course.json` and run `node tools/validate.js`. Fix every ERROR it reports.

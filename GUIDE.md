@@ -70,6 +70,7 @@ Create a Firebase project for the hub, paste its web config into `lib/firebase-c
 - Facts must match the teacher's material. If unsure, write `TODO: verify`, never guess.
 - Phone first: 16px side gutters, no sideways scrolling, light and dark mode, only existing CSS variables.
 - Question ids are stable and unique across the course (progress and review are stored by id).
+- Every word in questions, options, feedback, drills and flashcards must have a tap explanation (`vocab`, `explain` or `lib/words.js`), and an explanation never gives the answer away. `node tools/validate.js` fails otherwise; see the hub's AUTHORING.md.
 - Run the validator after every change. Don't rename or delete files without a reason.
 - After changing shell files (`index.html`, `app.js`, `lib/*`), bump the cache version in `sw.js`.
 - Update [OUTLINE.md](OUTLINE.md) and `index.html` in this kit when a hub is added.

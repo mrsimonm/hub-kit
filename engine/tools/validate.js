@@ -9,6 +9,7 @@
 const fs = require("fs");
 const path = require("path");
 const lib = require("../lib/lecture-lib.js");
+const words = require("./wordcheck.js");
 const root = path.resolve(__dirname, "..");
 
 let errors = 0, warnings = 0;
@@ -47,6 +48,27 @@ function checkLecture(dir, courseKey) {
     });
   }
   report(label, res);
+  return L;
+}
+/* Rule: every word a student reads in a question, an option, a drill or a flashcard is explained on tap
+   (lib/wordhelp.js). A word must be a vocabulary term, in the lecture's "explain" list, in lib/words.js,
+   or everyday English (the shared list in tools/wordcheck.js, or "plain" in lib/words.js).
+   Errors once lib/words.js exists; until then only warnings. */
+function checkWords(lectures) {
+  const W = words.loadWords(root), dict = words.buildDict(lectures, W);
+  let n = 0;
+  lectures.forEach((L) => {
+    const miss = words.uncovered(L, dict, W);
+    if (!miss.length) return;
+    n += miss.length;
+    const id = L.id || "t" + L.num;
+    if (!W) {
+      report("words " + id, { errors: [], warnings: [miss.length + " word(s) have no explanation yet, e.g. " + miss.slice(0, 12).join(", ") + ". Create lib/words.js to turn this into a rule."] });
+      return;
+    }
+    report("words " + id, { errors: ["no explanation for: " + miss.join(", ") + '. Add each to lib/words.js under "' + id + '" (or "plain" if it is everyday English).'], warnings: [] });
+  });
+  if (!n) console.log("✓ every word in questions, drills and flashcards has an explanation");
 }
 function checkCourse(file) {
   const C = readJSON(file), base = path.dirname(file);
@@ -54,7 +76,14 @@ function checkCourse(file) {
   if (C.__error) { errors++; console.log("✗ course.json is not valid JSON: " + C.__error); return; }
   if (!Array.isArray(C.lectures)) { errors++; console.log('✗ "lectures" must be a list of folder paths.'); return; }
   if (!C.lectures.length) console.log("  (no data lectures listed yet)");
-  C.lectures.forEach(p => checkLecture(path.join(base, p), file));
+  const Ls = C.lectures.map(p => checkLecture(path.join(base, p), file)).filter(L => L && !L.__error);
+  /* tick-all drills live in one course file: their questions and options count for their lecture */
+  const tk = C.tickall && readJSON(path.join(base, C.tickall));
+  if (Array.isArray(tk)) tk.forEach((k) => {
+    const L = Ls.find((x) => (x.id || "t" + x.num) === k.t);
+    if (L) (L._extra = L._extra || []).push(k.q, ...(k.right || []), ...(k.wrong || []), k.why);
+  });
+  if (Ls.length) checkWords(Ls);
 }
 
 const args = process.argv.slice(2);
