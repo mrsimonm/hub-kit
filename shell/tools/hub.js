@@ -16,6 +16,8 @@ const PROJECTS = path.resolve(ROOT, "..");
 const SUBJECTS_PATH = path.join(ROOT, "subjects.json");
 const STASH_PATH = path.join(ROOT, ".git", "hub-stash.json");
 
+/* Kept in the subject repo for safekeeping, not part of the app. */
+const SOURCE_ONLY = "materials/";
 const SKIP = new Set([
   ".gitignore",
   ".nojekyll",
@@ -337,7 +339,7 @@ function sync() {
 
     let count = 0;
     tracked.forEach((rel) => {
-      if (SKIP.has(rel)) return;
+      if (SKIP.has(rel) || rel.startsWith(SOURCE_ONLY)) return;
       const from = path.join(src, rel);
       const to = path.join(destRoot, rel);
       if (!fs.existsSync(from)) return;
@@ -569,7 +571,7 @@ function check() {
 
     const expected = new Map();
     committedFiles.forEach((rel) => {
-      if (SKIP.has(rel)) return;
+      if (SKIP.has(rel) || rel.startsWith(SOURCE_ONLY)) return;
       if (rel === "index.html") {
         const raw = execFileSync("git", ["-C", src, "show", "HEAD:" + rel], { encoding: "utf8" });
         expected.set(rel, Buffer.from(patchIndexHtml(raw, h.id), "utf8"));
