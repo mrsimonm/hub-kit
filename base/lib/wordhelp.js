@@ -28,7 +28,7 @@ function stem(w){return w.replace(/(ies|es|s)$/,"")}
 function lecture(){var m=/^#(t\d+)/.exec(location.hash);return m?m[1]:null}
 
 /* ---- dictionary: key -> entries, best first ---- */
-var DICT=null,FOR=null,BYMEAN=null;
+var DICT=null,FOR=null,BYMEAN=null,TERMS=null;
 function add(map,term,mean,rank,src){
   if(!term||!mean)return;var k=norm(term);if(k.length<3||STOP[k])return;
   [k,k+"s",k+"es",k.replace(/y$/,"ies"),k.replace(/(es|s)$/,"")].forEach(function(x){
@@ -38,7 +38,8 @@ function add(map,term,mean,rank,src){
 function build(){
   var G=window.GEO||{},topics=G.topics||[],W=window.GEOWords||{};
   /* rebuild when the lecture changes or more lectures have loaded */
-  var cur=lecture(),key=cur+"|"+topics.length;if(DICT&&FOR===key)return;FOR=key;DICT={};BYMEAN={};
+  var cur=lecture(),key=cur+"|"+topics.length;if(DICT&&FOR===key)return;FOR=key;DICT={};BYMEAN={};TERMS={};
+  topics.forEach(function(t){(t.VOC||[]).forEach(function(v){TERMS[norm(v[1])]=1})});
   topics.forEach(function(t){
     var here=t.id===cur;
     Object.keys(W[t.id]||{}).forEach(function(k){add(DICT,k,W[t.id][k],here?0:3,t)});
@@ -46,7 +47,11 @@ function build(){
     /* a vocabulary card shows the term on one side and the meaning on the other: each is the other's answer */
     (t.VOC||[]).forEach(function(v){add(DICT,v[1],v[2],here?2:5,t);BYMEAN[norm(v[2])]=v[1];if(!BYMEAN[norm(v[1])])BYMEAN[norm(v[1])]=v[2]});
     (t.Q||[]).forEach(function(q){if(q.o)BYMEAN[norm(q.q)]=q.o[0]});
-    ((t.cards&&t.cards.items)||[]).forEach(function(c){var a=c.a||c.d;if(c.n&&a){BYMEAN[norm(c.n)]=a;BYMEAN[norm(a)]=c.n}});
+    /* a card's back is "a" or "d", or else all its other fields (e.g. geology's w / s / x) */
+    ((t.cards&&t.cards.items)||[]).forEach(function(c){
+      var a=c.a||c.d||Object.keys(c).filter(function(k){return k!=="n"&&k!=="grp"&&typeof c[k]==="string"}).map(function(k){return c[k]}).join(" ");
+      if(c.n&&a){BYMEAN[norm(c.n)]=a;BYMEAN[norm(a)]=c.n}
+    });
   });
   Object.keys(W.all||{}).forEach(function(k){add(DICT,k,W.all[k],6,null)});
   Object.keys(DICT).forEach(function(k){DICT[k].sort(function(a,b){return a.rank-b.rank})});
@@ -86,7 +91,7 @@ function asked(txt){
   var t=String(txt||"").trim(),m=/\b(?:what|which)\s+(?:is|are|was|were|does|do|did|defines?|describes?|means?)\s+(?:a |an |the )?([^?]+)/i.exec(t)||
     /^(.+?)\s+(?:is|are|was|were|means?|refers? to)\b[^.?!]*(?:…|\.\.\.)$/i.exec(t)||/^(?:define|explain)\s+([^?.]+)/i.exec(t);
   if(!m)return "";
-  var p=norm(m[1]).replace(/^(a|an|the)\s+/,"").replace(/\s+(mean|means|do|does|study|studies|describe|show|called)$/,"");
+  var p=norm(m[1]).replace(/^(a|an|the)\s+/,"").replace(/\s+(in terms of|in|by|using|with)\s.*$/,"").replace(/\s+(mean|means|do|does|study|studies|describe|show|called)$/,"");
   return p.split(" ").length<=4?" "+p+" ":"";
 }
 
@@ -118,7 +123,13 @@ function mark(el){
   var host=hostOf(el),done=answered(host);
   if(el.matches(OPTS)&&!done)return;
   var skip=done?SKIP_AFTER:SKIP,sec=(el.matches(".fb, .why")||done)?null:secrets(el,host),used={};
-  var ask=sec&&el.matches(".qtext, .pt-q, .tfstate, .flash")?asked(el.textContent):"";
+  var ask="";
+  if(sec&&el.matches(".qtext, .pt-q, .tfstate, .flash")){
+    /* a prompt that is just a vocabulary term ("Lithosphere" on a card) is itself the question */
+    var c=el.cloneNode(true);Array.prototype.forEach.call(c.querySelectorAll(".cand, .fhint"),function(x){x.remove()});
+    var front=norm(c.textContent),whole=c.textContent.toLowerCase().replace(/[()“”"'’.,:;!?…]/g," ").replace(/\s+/g," ").trim();
+    ask=TERMS[front]?" "+whole+" ":asked(c.textContent);
+  }
   Array.prototype.forEach.call(el.querySelectorAll(".wx"),function(w){if(w._wx)used[w._wx.term]=1});
   var w=document.createTreeWalker(el,NodeFilter.SHOW_TEXT),list=[],n;
   /* skip only what sits inside the prompt: a flashcard is itself a button */
