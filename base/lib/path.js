@@ -75,7 +75,7 @@
   function head(i) {
     var it = FLAT[i], u = it.u, n = u.bites.length, k = Math.min(it.bi + 1, n), p = pct();
     var set = window.GEOApply && GEOApply.setById(u.id), topic = set && set.topic && GEO.byId && GEO.byId[set.topic] ? set.topic : null;
-    return '<div class="pt-head"><div class="pt-top"><button type="button" class="ghost pt-map-btn" data-pmap>☰ All steps</button>' + (topic ? '<button type="button" class="ghost" data-go="' + esc(topic) + '">📖 Full lesson</button>' : "") + '<span class="pt-unit">' + esc(u.title) + '</span></div>' +
+    return '<div class="pt-head"><div class="pt-top"><button type="button" class="ghost pt-map-btn" data-pmap>☰ All steps</button>' + (topic ? '<button type="button" class="ghost" data-go="' + esc(topic) + '">Full lesson</button>' : "") + '<span class="pt-unit">' + esc(u.title) + '</span></div>' +
       '<div class="pt-bars"><div class="pt-bar" title="This seminar"><i style="width:' + Math.round((it.bi) / n * 100) + '%"></i></div><span class="pt-cnt">' + (it.b.type === "unitdone" ? "Done" : "Step " + k + " of " + n) + "</span></div>" +
       '<p class="pt-all">Whole ' + esc(PATH.short || PATH.title) + ": " + p + " % done</p></div>";
   }
@@ -84,21 +84,21 @@
     P.cur[PATH.id] = FLAT[i].id; save();
     var it = FLAT[i], b = it.b, h = head(i), body = "", done = isDone(it);
     stepDone = done || b.type === "read" || b.type === "formulas" || b.type === "unitdone";
-    if (b.type === "read") body = '<div class="pt-card"><p class="pt-kind">💡 Idea</p><h2>' + esc(b.title) + "</h2>" + b.html + "</div>";
+    if (b.type === "read") body = '<div class="pt-card"><p class="pt-kind">Idea</p><h2>' + esc(b.title) + "</h2>" + b.html + "</div>";
     else if (b.type === "formulas") body = '<div class="pt-card"><p class="pt-kind">∑ Formulas you will use</p><h2>' + esc(b.title) + "</h2>" + (b.html || "") + '<div class="pt-fx"></div><p class="pt-note">There is no formula sheet in the test, so learn these by heart. Tap ∑ Formulas at the top any time.</p></div>';
     else if (b.type === "example") {
-      body = '<div class="pt-card"><p class="pt-kind">👀 Worked example</p><h2>' + esc(b.title) + "</h2>" + (b.intro ? b.intro : "") + '<ol class="pt-steps">';
+      body = '<div class="pt-card"><p class="pt-kind">Worked example</p><h2>' + esc(b.title) + "</h2>" + (b.intro ? b.intro : "") + '<ol class="pt-steps">';
       b.steps.forEach(function (s, j) { body += '<li class="pt-st"' + (done || j === 0 ? "" : " hidden") + ">" + s.html + "</li>"; });
       body += "</ol>" + (done ? "" : '<button type="button" class="btn sec" data-pnext-step>Show the next step ↓</button>') + "</div>";
       stepDone = done || b.steps.length <= 1;
     }
     else if (b.type === "quiz") {
-      body = '<div class="pt-card"><p class="pt-kind">⚡ Quick check</p><h2>' + esc(b.q) + '</h2><div class="pt-opts">' + b.options.map(function (o, j) { return '<button type="button" class="pt-opt' + (done && j === b.right ? " good" : "") + '" data-popt="' + j + '"' + (done ? " disabled" : "") + ">" + esc(o) + "</button>"; }).join("") + '</div><p class="pt-why" role="status">' + (done ? esc(b.why || "") : "") + "</p></div>";
+      body = '<div class="pt-card"><p class="pt-kind">Quick check</p><h2>' + esc(b.q) + '</h2><div class="pt-opts">' + b.options.map(function (o, j) { return '<button type="button" class="pt-opt' + (done && j === b.right ? " good" : "") + '" data-popt="' + j + '"' + (done ? " disabled" : "") + ">" + esc(o) + "</button>"; }).join("") + '</div><p class="pt-why" role="status">' + (done ? esc(b.why || "") : "") + "</p></div>";
     }
-    else if (b.type === "exercise") body = '<p class="pt-kind" style="margin:14px 0 6px">✏️ Your turn: a real exercise</p><div class="pt-ex"></div>';
+    else if (b.type === "exercise") body = '<p class="pt-kind" style="margin:14px 0 6px">Your turn: a real exercise</p><div class="pt-ex"></div>';
     else if (b.type === "unitdone") {
       var nu = PATH.units[it.ui + 1];
-      body = '<div class="pt-card pt-win"><p class="pt-big">🎉</p><h2>' + esc(it.u.title) + " done!</h2><p>" + (nu ? "Next up: <b>" + esc(nu.title) + "</b>. Take a short break if you need one, then carry on." : "You have been through the whole " + esc(PATH.short || PATH.title) + ". Go back to anything you skipped, or practise random exercises on the test page.") + "</p></div>";
+      body = '<div class="pt-card pt-win"><h2>' + esc(it.u.title) + " done!</h2><p>" + (nu ? "Next up: <b>" + esc(nu.title) + "</b>. Take a short break if you need one, then carry on." : "You have been through the whole " + esc(PATH.short || PATH.title) + ". Go back to anything you skipped, or practise random exercises on the test page.") + "</p></div>";
     }
     var last = i >= FLAT.length - 1;
     var foot = '<div class="pt-foot">' + (i > 0 ? '<button type="button" class="btn sec" data-pgo="' + (i - 1) + '">←</button>' : "<span></span>") +
@@ -129,7 +129,7 @@
       var items = FLAT.filter(function (x) { return x.u === u && x.b.type !== "unitdone"; }), k = items.filter(isDone).length;
       h += '<details class="pt-mu"' + (FLAT[cur()].u === u ? " open" : "") + "><summary><b>" + esc(u.title) + "</b> <span>" + k + " / " + items.length + "</span></summary><ol>";
       items.forEach(function (x) {
-        var b = x.b, t = b.type === "exercise" ? "✏️ Exercise " + b.ex : b.type === "quiz" ? "⚡ " + b.q : b.type === "example" ? "👀 " + b.title : b.type === "formulas" ? "∑ " + b.title : "💡 " + b.title;
+        var b = x.b, t = b.type === "exercise" ? "Exercise " + b.ex : b.type === "quiz" ? "" + b.q : b.type === "example" ? "" + b.title : b.type === "formulas" ? "∑ " + b.title : "" + b.title;
         h += '<li><button type="button" class="pt-mi' + (isDone(x) ? " done" : "") + '" data-pgo="' + FLAT.indexOf(x) + '">' + (isDone(x) ? "✓ " : "") + esc(t) + "</button></li>";
       });
       h += "</ol></details>";

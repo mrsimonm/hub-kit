@@ -67,7 +67,7 @@
     var today = (st.days[dayKey(t)] || 0) + current;
     nowEl.textContent = fmt(current);
     dayEl.textContent = fmt(today);
-    btn.textContent = st.running ? "⏸ Pause" : "▶ Start";
+    btn.textContent = st.running ? "Pause" : "▶ Start";
     btn.setAttribute("aria-pressed", st.running ? "true" : "false");
   }
 

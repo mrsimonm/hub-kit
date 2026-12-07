@@ -25,16 +25,16 @@
   var ECO_PATH_TOTAL = 72;
 
   var MODES = [
-    { id: "learn", label: "📖 Lessons & steps" },
-    { id: "quiz", label: "📝 Mock & exam quizzes" },
-    { id: "mastery", label: "🏆 Mastery stars" },
-    { id: "games", label: "🎮 Mini-games" },
-    { id: "cards", label: "🃏 Flashcards" },
-    { id: "tickall", label: "☑️ Tick-all drill" },
-    { id: "path", label: "🧭 Study path" },
-    { id: "review", label: "🔁 Wrong-answer review" },
-    { id: "vocab", label: "📚 Vocab & dictionary" },
-    { id: "browse", label: "🏠 Overview & browsing" }
+    { id: "learn", label: "Lessons & steps" },
+    { id: "quiz", label: "Mock & exam quizzes" },
+    { id: "mastery", label: "Mastery stars" },
+    { id: "games", label: "Mini-games" },
+    { id: "cards", label: "Flashcards" },
+    { id: "tickall", label: "Tick-all drill" },
+    { id: "path", label: "Study path" },
+    { id: "review", label: "Wrong-answer review" },
+    { id: "vocab", label: "Vocab & dictionary" },
+    { id: "browse", label: "Overview & browsing" }
   ];
 
   function esc(s) {
@@ -1152,7 +1152,7 @@
       '<div class="st-kpi"><span class="kl">Questions Answered</span><span class="kv">' + S.q + '</span><span class="ks">' + S.ok + ' right · ' + (S.q - S.ok) + ' wrong · ' + qPerMin + '</span></div>' +
       '<div class="st-kpi"><span class="kl">Accuracy Rate</span><span class="kv">' + fmtPct(S.ok, S.q) + '</span><span class="ks">7d rolling: ' + fmtPct(S.ok7, S.q7) + '</span></div>' +
       '<div class="st-kpi"><span class="kl">Response Speed</span><span class="kv">' + avgSq + '</span><span class="ks">Avg time per question</span></div>' +
-      '<div class="st-kpi"><span class="kl">Total XP Earned</span><span class="kv">' + S.xp + ' XP</span><span class="ks">7d: +' + S.xp7 + ' XP · 🔥 ' + S.curStreak + 'd (best ' + S.bestStreak + 'd)</span></div>' +
+      '<div class="st-kpi"><span class="kl">Total XP Earned</span><span class="kv">' + S.xp + ' XP</span><span class="ks">7d: +' + S.xp7 + ' XP · ' + S.curStreak + 'd (best ' + S.bestStreak + 'd)</span></div>' +
       '<div class="st-kpi"><span class="kl">Lesson Steps</span><span class="kv">' + S.stepsDone + ' / ' + S.stepsTot + '</span><span class="ks">' + fmtPct(S.stepsDone, S.stepsTot) + ' · ' + S.bitesDone + ' bites read</span></div>' +
       '<div class="st-kpi"><span class="kl">Mastery Stars ★</span><span class="kv">' + S.starsDone + ' / ' + S.starsTot + '</span><span class="ks">' + fmtPct(S.starsDone, S.starsTot) + ' · ★1:' + S.starByTier[0] + ' ★2:' + S.starByTier[1] + ' ★3:' + S.starByTier[2] + ' ★4:' + S.starByTier[3] + '</span></div>' +
       '<div class="st-kpi"><span class="kl">Bank &amp; Review</span><span class="kv">' + S.qSeen + ' / ' + S.qBank + '</span><span class="ks">' + fmtPct(S.qSeen, S.qBank) + ' seen · ' + S.revPending + ' in review (' + S.revCleared + ' cleared)</span></div>' +
@@ -1168,7 +1168,7 @@
     var selIdx = (UI.selBar >= 0 && UI.selBar < series.buckets.length) ? UI.selBar : (peakIdx >= 0 ? peakIdx : series.buckets.length - 1);
     var selB = series.buckets[selIdx];
 
-    h += '<div class="st-card"><h2>📊 Usage Over Time</h2>' +
+    h += '<div class="st-card"><h2>Usage Over Time</h2>' +
       '<div class="st-barctl">' +
         '<div class="st-seg" role="group" aria-label="Time range">' +
           [["day", "Day"], ["week", "Week"], ["month", "Month"], ["semester", "Semester"], ["year", "Year"]].map(function (x) {
@@ -1190,22 +1190,22 @@
       renderBarChartSVG(series, UI.scope, UI.metric) +
       '<div class="st-inspect">' +
         '<span><b>' + esc(selB ? selB.full : "") + ':</b> ' + (selB ? fmtMetricVal(selB.total, UI.metric) : "0") +
-          (UI.scope === "all" && selB ? ' (' + HUBS.map(function (h) { var v = +selB.vals[h.id] || 0; return h.icon + ' ' + (UI.metric === "min" ? v.toFixed(1) + "m" : Math.round(v)); }).join(" · ") + ')' : '') +
+          (UI.scope === "all" && selB ? ' (' + HUBS.map(function (h) { var v = +selB.vals[h.id] || 0; return h.short + ' ' + (UI.metric === "min" ? v.toFixed(1) + "m" : Math.round(v)); }).join(" · ") + ')' : '') +
         '</span>' +
         '<span style="color:var(--mute)">Period total: <b>' + fmtMetricVal(periodTot, UI.metric) + '</b> · Active slots: <b>' + nonZero + '/' + series.buckets.length + '</b></span>' +
       '</div>' +
-      (UI.scope === "all" ? '<div class="st-leg">' + HUBS.map(function (hb) { return '<span><i class="st-sw" style="background:' + hb.color + '"></i>' + hb.icon + ' ' + esc(hb.name) + '</span>'; }).join("") + '<span style="margin-left:auto">Tap any bar to inspect</span></div>' : '') +
+      (UI.scope === "all" ? '<div class="st-leg">' + HUBS.map(function (hb) { return '<span><i class="st-sw" style="background:' + hb.color + '"></i>' + esc(hb.name) + '</span>'; }).join("") + '<span style="margin-left:auto">Tap any bar to inspect</span></div>' : '') +
     '</div>';
 
     /* 3. Subject Comparison Matrix (when viewing All Subjects) */
     if (UI.scope === "all") {
-      h += '<div class="st-card"><h2>⚖️ Subject Breakdown</h2><div class="st-tw"><table class="st-tbl"><thead><tr>' +
+      h += '<div class="st-card"><h2>Subject Breakdown</h2><div class="st-tw"><table class="st-tbl"><thead><tr>' +
         '<th>Subject</th><th>Time</th><th>Share</th><th>XP</th><th>Steps</th><th>Stars ★</th><th>Answered</th><th>Acc %</th><th>Speed</th><th>Best Exam</th><th>Review</th>' +
       '</tr></thead><tbody>';
       HUBS.forEach(function (hb) {
         var p = S.perHub[hb.id];
         h += '<tr>' +
-          '<td><b>' + hb.icon + ' ' + esc(hb.name) + '</b></td>' +
+          '<td><b>' + esc(hb.name) + '</b></td>' +
           '<td class="m">' + fmtDur(p.sec) + '</td>' +
           '<td class="m">' + fmtPct(p.sec, S.sec) + '</td>' +
           '<td class="m">' + p.xp + '</td>' +
@@ -1237,7 +1237,7 @@
     });
     modeRows.sort(function (a, b) { return b.sec - a.sec || b.q - a.q; });
 
-    h += '<div class="st-card" style="margin:0"><h2>🧩 Activity by Mode</h2>';
+    h += '<div class="st-card" style="margin:0"><h2>Activity by Mode</h2>';
     if (!modeRows.length) {
       h += '<p style="color:var(--mute);font-size:.9rem;margin:0">Study any lesson, quiz or game to populate mode timing and accuracy.</p>';
     } else {
@@ -1260,13 +1260,13 @@
       var half = sess.n / 2, accN = 0;
       for (var bi = 0; bi < 5; bi++) { accN += sess.b[bi] || 0; if (accN >= half) { medBucket = bLabels[bi]; break; } }
     }
-    h += '<div class="st-card" style="margin:0"><h2>⏱ Sessions &amp; Sprints</h2>' +
+    h += '<div class="st-card" style="margin:0"><h2>Sessions &amp; Sprints</h2>' +
       '<div class="st-mline"><span>Total sessions</span><span></span><span class="st-num"><b>' + sess.n + '</b></span></div>' +
       '<div class="st-mline"><span>Avg / Median / Max session</span><span></span><span class="st-num">' + fmtDur(avgSess) + ' · ' + medBucket + ' · ' + fmtDur(sess.max) + '</span></div>' +
       '<div class="st-mline"><span>Session length buckets</span><span class="st-num st-wide">' + bLabels.map(function (lb, k) { return '<span>' + lb + ': <b>' + (sess.b[k] || 0) + '</b></span>'; }).join('') + '</span></div>' +
       '<div class="st-mline"><span>Focus sprints completed</span><span></span><span class="st-num">' + S.sprintDone + ' / ' + S.sprintStart + ' (' + fmtPct(S.sprintDone, S.sprintStart) + ') · ' + fmtMin(S.sprintSec) + '</span></div>' +
       (S.bestExamPct !== null ? '<div class="st-mline"><span>Best timed exam practice</span><span></span><span class="st-num"><b>' + S.bestExamPct + '%</b></span></div>' : '') +
-      ((HUB_BY_ID.eco && (UI.scope === "all" || UI.scope === "eco")) ? '<div class="st-mline"><span>🌿 Eco Tick-all / Study path</span><span></span><span class="st-num">' + S.ecoTickDone + '/' + ECO_TICK_TOTAL + ' (' + fmtPct(S.ecoTickDone, ECO_TICK_TOTAL) + ') · ' + S.ecoPathDone + '/' + ECO_PATH_TOTAL + '</span></div>' : '') +
+      ((HUB_BY_ID.eco && (UI.scope === "all" || UI.scope === "eco")) ? '<div class="st-mline"><span>Eco Tick-all / Study path</span><span></span><span class="st-num">' + S.ecoTickDone + '/' + ECO_TICK_TOTAL + ' (' + fmtPct(S.ecoTickDone, ECO_TICK_TOTAL) + ') · ' + S.ecoPathDone + '/' + ECO_PATH_TOTAL + '</span></div>' : '') +
     '</div>';
     h += '</div>';
 
@@ -1284,12 +1284,12 @@
     S.byDow.forEach(function (d) { if (d[0] > maxDowSec) maxDowSec = d[0]; });
 
     h += '<div class="st-2col" style="margin-top:12px">' +
-      '<div class="st-card" style="margin:0"><h2>🕒 Time-of-Day Profile (00–23h)</h2>' +
+      '<div class="st-card" style="margin:0"><h2>Time-of-Day Profile (00–23h)</h2>' +
         renderCircadianSVG(S.byHourOfDay) +
         '<div class="st-leg"><span>Peak volume: <b>' + (peakHr >= 0 ? pad2(peakHr) + ':00 (' + fmtDur(peakHrSec) + ')' : '—') + '</b></span>' +
         '<span>Highest accuracy (≥5q): <b>' + (bestAccHr >= 0 ? pad2(bestAccHr) + ':00 (' + (bestAccVal * 100).toFixed(1) + '%)' : '—') + '</b></span></div>' +
       '</div>' +
-      '<div class="st-card" style="margin:0"><h2>📅 Day-of-Week Split</h2>' +
+      '<div class="st-card" style="margin:0"><h2>Day-of-Week Split</h2>' +
         DOW_NAMES.map(function (dn, idx) {
           var row = S.byDow[idx], pct = Math.round(row[0] / maxDowSec * 100);
           return '<div class="st-mline" style="padding:4px 0"><span>' + dn + '</span><div class="st-pbar"><i style="width:' + pct + '%"></i></div><span class="st-num">' + fmtMin(row[0]) + (row[1] ? ' · ' + row[1] + 'q · ' + fmtPct(row[2], row[1]) : '') + '</span></div>';
@@ -1297,7 +1297,7 @@
       '</div>' +
     '</div>';
 
-    h += '<div class="st-card"><h2>🟩 16-Week Consistency Heatmap</h2>' +
+    h += '<div class="st-card"><h2>16-Week Consistency Heatmap</h2>' +
       renderHeatmapSVG(S.byDaySec) +
       '<div class="st-leg"><span>0m</span><span class="st-sw" style="background:var(--soft)"></span><span class="st-sw" style="background:var(--ok);opacity:.32"></span><span class="st-sw" style="background:var(--ok);opacity:.55"></span><span class="st-sw" style="background:var(--ok);opacity:.78"></span><span class="st-sw" style="background:var(--ok)"></span><span>60m+</span>' +
       '<span style="margin-left:auto">Active days: <b>' + S.activeDays + '</b> · Current streak: <b>' + S.curStreak + 'd</b> · Longest: <b>' + S.bestStreak + 'd</b></span></div>' +
@@ -1316,7 +1316,7 @@
       return '<th data-st-sort="' + col + '">' + label + arrow + '</th>';
     }
 
-    h += '<div class="st-card"><h2>📑 Per-Lecture Quantitative Matrix (' + rows.length + ' lectures)</h2>' +
+    h += '<div class="st-card"><h2>Per-Lecture Quantitative Matrix (' + rows.length + ' lectures)</h2>' +
       '<div class="st-tw"><table class="st-tbl"><thead><tr>' +
         th("num", "Lecture") +
         th("sec", "Time") +
@@ -1331,7 +1331,7 @@
     rows.forEach(function (r) {
       var hb = HUB_BY_ID[r.hub];
       h += '<tr>' +
-        '<td>' + (UI.scope === "all" ? hb.icon + ' ' : '') + '<b>L' + r.num + '</b> · ' + esc(r.short) + '</td>' +
+        '<td>' + (UI.scope === "all" ? esc(hb.short) + ' · ' : '') + '<b>L' + r.num + '</b> · ' + esc(r.short) + '</td>' +
         '<td class="m">' + (r.sec ? fmtDur(r.sec) : "0s") + '</td>' +
         '<td class="m">' + r.stepsDone + '/' + r.stepsTot + ' (' + Math.round(r.stepsPct) + '%)</td>' +
         '<td class="m">' + "★".repeat(r.stars) + "☆".repeat(Math.max(0, r.starsTot - r.stars)) + '</td>' +
@@ -1361,12 +1361,12 @@
       app.setAttribute("aria-label", "{{HUB_NAME}} Statistics");
       app.innerHTML =
         '<div class="st-top"><div class="st-top-in">' +
-          '<b>📊 Statistics</b>' +
+          '<b>Statistics</b>' +
           '<div class="st-scopes" role="group" aria-label="Subject filter">' +
             '<button type="button" class="st-pill on" data-st-scope="all">All (' + HUB_IDS.length + ')</button>' +
             HUB_IDS.map(function (hid) {
               var hb = HUB_BY_ID[hid];
-              return '<button type="button" class="st-pill" data-st-scope="' + esc(hid) + '">' + hb.icon + ' ' + esc(hb.short) + '</button>';
+              return '<button type="button" class="st-pill" data-st-scope="' + esc(hid) + '">' + esc(hb.short) + '</button>';
             }).join("") +
           '</div>' +
           '<button type="button" class="st-x" id="stclose" aria-label="Close Statistics">✕</button>' +
@@ -1412,7 +1412,7 @@
       btn.className = "hudchip";
       btn.id = "statsbtn";
       btn.title = "Quantitative usage & study statistics";
-      btn.textContent = "📊 Stats";
+      btn.textContent = "Stats";
       btn.onclick = function () { openStats(); };
       var catBtn = document.getElementById("catbtn");
       if (catBtn && catBtn.parentNode === hud) hud.insertBefore(btn, catBtn);

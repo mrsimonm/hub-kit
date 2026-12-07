@@ -31,7 +31,7 @@
 </script>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Atkinson+Hyperlegible:wght@400;700&family=Fraunces:opsz,wght@9..144,600;9..144,700&family=JetBrains+Mono:wght@500&family=Press+Start+2P&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Atkinson+Hyperlegible:wght@400;700&family=JetBrains+Mono:wght@500&family=Press+Start+2P&display=swap" rel="stylesheet">
 <style>
 :root{
   --bg:#F2F4F5; --card:#FFFFFF; --soft:#E7ECEE; --ink:#16212A; --mute:#566673; --line:#D6DEE2;
@@ -154,13 +154,83 @@ body.catopen{overflow:hidden}
 .catpop[hidden]{display:none}.catpop svg{width:46px;height:54px;flex:none}.catpop.in{animation:toastIn .3s ease both}
 @media (prefers-reduced-motion: reduce){.pxcat .f1,.pxcat .f2,.k-tick .f1,.k-tick .f2,.k-tw,.pxz,.k-bulb,.k-fish,.catpop.in,.cat-heart{animation:none!important}}
 @media (max-width:520px){h1{font-size:1.65rem} body{font-size:16px}}
+/* DESIGN:BEGIN: generated from hub-kit/design.css, edit there */
+/* Shared look for every hub. Edit here, then: node tools/design.js && node tools/build.js engines && node tools/build.js all
+   Neutral greys, one accent, one typeface, small radii. Colour is kept for meaning (right, wrong, trap, teacher). */
+:root{
+  --bg:#F7F7F5; --card:#FFFFFF; --soft:#EFEFEC; --ink:#1C1C1A; --mute:#62625C; --line:#DFDFDA;
+  --brand:#24527A; --brand-soft:#E8EEF4; --acc:var(--brand); --acc-soft:var(--brand-soft); --acc-ink:#FFFFFF;
+  --font-d:var(--font-b);
+}
+@media (prefers-color-scheme: dark){:root:not([data-theme=light]){
+  --bg:#131313; --card:#1A1A1A; --soft:#242423; --ink:#E9E9E5; --mute:#A2A29B; --line:#30302E;
+  --brand:#93B8DC; --brand-soft:#1D2A36; --acc-ink:#10161C;
+}}
+:root[data-theme=dark]{
+  --bg:#131313; --card:#1A1A1A; --soft:#242423; --ink:#E9E9E5; --mute:#A2A29B; --line:#30302E;
+  --brand:#93B8DC; --brand-soft:#1D2A36; --acc-ink:#10161C;
+}
+/* one accent everywhere, instead of a different colour per lecture */
+html:root body[data-topic][data-topic]{--acc:var(--brand);--acc-soft:var(--brand-soft)}
+
+h1,h2,h3{letter-spacing:-.012em}
+.top-in b,.brand b{font-size:1.05rem}
+
+/* header status: quiet text, not a row of pills */
+.hud{gap:2px}
+.hudchip{background:none;border:0;border-radius:6px;padding:3px 8px;font-weight:400;color:var(--mute)}
+button.hudchip:hover{background:var(--soft);color:var(--ink)}
+.homebtn,.hubsw-btn{border-radius:6px}
+.tab{font-weight:400;border-bottom-width:2px}
+.tab[aria-selected="true"]{font-weight:700}
+
+/* surfaces */
+.card,a.tile,.tile,.out,.chk,.fb,.opt{border-radius:6px}
+.btn,.ghost,.seg,.homebtn{border-radius:6px}
+a.tile,.tile{border-top-width:1px;border-top-color:var(--line)}
+a.tile:hover{border-color:var(--mute);background:var(--card)}
+.card[style*="border-left"],.card[style*="border-color"]{border-left-width:1px!important;border-color:var(--line)!important}
+.chk{border:1px solid var(--line)}
+.box{border-radius:0;border-left-width:2px;background:none;padding:2px 0 2px 14px}
+
+/* labels in sentence case */
+.tile .tn,.box > b:first-child,.chk .qh,th,.pt-kind{text-transform:none;letter-spacing:0;font-size:.82rem}
+.tile .tn{color:var(--mute);font-weight:400}
+.pill,.chip,.badge{border-radius:3px}
+.rail button{border-radius:2px;height:8px;border-width:1px}
+.bar,.bar i{border-radius:2px}
+.bar{height:4px}
+
+/* everything else that was a pill or a soft blob; "html " beats styles injected by scripts */
+html .hudchip,html .hubsw-btn,html .hubsw-cur,html .hubsw-item,html .hubsw-sync,html .hubsw-menu,.vfilter button,.need,.toast,#slidesbtn,
+.flash,.vcard,.mcard,.startbig button,.gamegrid button,.tf button,.tfstate,.match button,.typein input,.search,.mstar,.sdwrap,.sdcard,.glpop,
+.focuspanel,.bitebar,.modal .mbox,html .st-card,html .st-pill,html .pt-card{border-radius:6px}
+.hudchip .lv,.hudchip .lv i,.tile .pb,.mstar .pb,.mtimer,.pips i{border-radius:2px}
+.nexttest,.mcard,html .hubsw-item{border-left-width:1px;border-left-color:var(--line)}
+.toast{font-weight:400}
+html .ftimer-lab,html .hubsw-hd{text-transform:none;letter-spacing:0}
+html .st-kpi,html .st-kpi .kl,html .st-tbl th{text-transform:none;letter-spacing:0;border-radius:6px}
+/* exercise, formula and graph widgets */
+html .ap-chip,html .ap-opt,html .ap-in,html .ap-notes,html .ap-model,html .ap-task,html .ap-fx,html .fx-f,html .fx-q,html .fx-view,html .fx-chip,
+html .om-chip,html .om-grp,html .om-line,html .om-ta,html .mg-svg,html .pt-bar,html .pt-cta,html .pt-opt,html .ftimer-btn{border-radius:6px}
+html .ap-exid,html .fx-g,html .mg-tag,html .pt-kind{text-transform:none;letter-spacing:0}
+/* exam traps and "teacher said" keep their tint so they still stand out */
+.box.trap,.box.teach{padding:8px 14px}
+.box.trap{background:var(--trap-soft)}
+.box.teach{background:var(--teach-soft)}
+/* phone: keep the header status on one line */
+@media (max-width:520px){html .hud{gap:0;width:100%;margin-left:0;justify-content:space-between}html .hud .hudchip{padding:3px 2px;font-size:.74rem}html .hud .lv{display:none}}
+html .dr-task,html .dr-in,html .mg,html .speak{border-radius:6px}
+/* the mouse in the Study Cat's game */
+html .kholes button.up::after{width:70%;height:60%;border:0;border-radius:0;background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 12 10' shape-rendering='crispEdges'%3E%3Cpath fill='%23A9B4BE' d='M2 0h3v3H2zM7 0h3v3H7zM3 2h6v2h1v4H9v1H3V8H2V4h1z'/%3E%3Cpath fill='%23F59FB4' d='M3 1h1v1H3zM8 1h1v1H8zM5 7h2v1H5z'/%3E%3Cpath fill='%232A211E' d='M4 5h1v1H4zM7 5h1v1H7z'/%3E%3C/svg%3E") center/contain no-repeat}
+/* DESIGN:END */
 </style>
 </head>
 <body>
 <header class="top"><div class="top-in">
-  <b>📚 {{HUB_NAME}}</b>
+  <b>{{HUB_NAME}}</b>
   <span class="sub">{{TAGLINE}}</span>
-  <span class="hud"><button class="hudchip" id="catbtn" title="Your Study Cat" hidden>🐱 0</button></span>
+  <span class="hud"><button class="hudchip" id="catbtn" title="Your Study Cat" hidden>Cat 0</button></span>
 </div></header>
 
 <main>
@@ -174,25 +244,25 @@ body.catopen{overflow:hidden}
 
   <div class="card catbanner">
     <div>
-      <h2>📊 Statistics &amp; 🐱 Study Cat</h2>
+      <h2>Statistics &amp; Study Cat</h2>
       <p>Track active study hours, accuracy &amp; usage across Day / Week / Month / Semester / Year, and grow one shared Study Cat.</p>
     </div>
     <div class="row">
-      <button type="button" class="btn" id="openstatscard">📊 Open Statistics</button>
-      <button type="button" class="btn sec" id="opencatcard">🐱 Visit Study Cat</button>
+      <button type="button" class="btn" id="openstatscard">Open Statistics</button>
+      <button type="button" class="btn sec" id="opencatcard">Visit Study Cat</button>
     </div>
   </div>
 
   <div class="card">
-    <h2 style="margin-bottom:6px">☁️ Google sign-in &amp; sync</h2>
+    <h2 style="margin-bottom:6px">Google sign-in &amp; sync</h2>
     <div id="syncbox"></div>
   </div>
 </main>
 
 <div class="catapp" id="catapp" data-key="{{PREFIX}}.cat" hidden role="dialog" aria-modal="true" aria-label="Study Cat"><div class="cat-in">
-  <div class="cat-top"><b>🐱 Study Cat</b><span class="hudchip" id="catbal" title="XP you can spend">⚡ 0</span><button class="x" id="catclose" aria-label="Close Study Cat">✕</button></div>
+  <div class="cat-top"><b>Study Cat</b><span class="hudchip" id="catbal" title="XP you can spend">0 XP</span><button class="x" id="catclose" aria-label="Close Study Cat">✕</button></div>
   <div id="catbody"></div>
-  <nav class="cat-nav" id="catnav" aria-label="Study Cat sections"><button data-tab="room"><span>🏠</span>Room</button><button data-tab="shop"><span>🛍️</span>Shop</button></nav>
+  <nav class="cat-nav" id="catnav" aria-label="Study Cat sections"><button data-tab="room">Room</button><button data-tab="shop">Shop</button></nav>
 </div></div>
 
 <script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-app-compat.js"></script>

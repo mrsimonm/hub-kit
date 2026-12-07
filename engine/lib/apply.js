@@ -258,9 +258,9 @@
   function testBlock(testId) {
     var list = setsFor(testId);
     if (!list.length) return "";
-    var h = '<h2 style="margin-top:20px">✏️ Practise the real ' + WHAT + '</h2><p class="lede" style="font-size:.98rem">' + tx("applyTestLede", "This is what the test asks: data, a formula, a number, and what it means. Formula sheet and tables are always one tap away.") + '</p><div class="grid ap-tgrid" data-test="' + esc(testId) + '">';
+    var h = '<h2 style="margin-top:20px">Practise the real ' + WHAT + '</h2><p class="lede" style="font-size:.98rem">' + tx("applyTestLede", "This is what the test asks: data, a formula, a number, and what it means. Formula sheet and tables are always one tap away.") + '</p><div class="grid ap-tgrid" data-test="' + esc(testId) + '">';
     h += list.map(function (s) { return '<button class="mcard" data-go="ap-' + esc(s.id) + '"><b>' + esc(s.title) + '</b><small class="ap-ts" data-set="' + esc(s.id) + '">Loading…</small></button>'; }).join("");
-    h += '</div><div class="row" style="margin-top:10px"><button class="btn" data-aprand="' + esc(testId) + '">🎲 Random unfinished exercise</button></div>';
+    h += '</div><div class="row" style="margin-top:10px"><button class="btn" data-aprand="' + esc(testId) + '">Random unfinished exercise</button></div>';
     setTimeout(function () {
       list.forEach(function (s) {
         load(s).then(function () {
@@ -276,7 +276,7 @@
     Promise.all(list.map(load)).then(function () {
       var pool = [];
       list.forEach(function (s) { DATA[s.id].exercises.forEach(function (e) { if (!e.parts.every(function (p, i) { return A.done[s.id + ":" + e.id + ":" + i]; })) pool.push([s.id, e.id]); }); });
-      if (!pool.length) { if (GEO.toast) GEO.toast("Every exercise is done. Brilliant! 🎉", true); return; }
+      if (!pool.length) { if (GEO.toast) GEO.toast("Every exercise is done. Brilliant!", true); return; }
       var pick = pool[Math.floor(Math.random() * pool.length)];
       A.cur[pick[0]] = pick[1]; save(); GEO.go("ap-" + pick[0]);
     });

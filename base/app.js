@@ -100,9 +100,9 @@ function streakNow(){return (S.streak.last===today()||S.streak.last===yday())?S.
 function dayXP(){return S.day.d===today()?S.day.xp:0}
 function hud(){
   var L=lvOf(S.xp),x=el("hudXP"),k=el("hudStreak");if(!x)return;
-  x.innerHTML='⚡ '+S.xp+' · Lv '+(L.n+1)+' <span class="lv"><i style="width:'+Math.round(L.into/L.need*100)+'%"></i></span>';
+  x.innerHTML=S.xp+' XP · Lv '+(L.n+1)+' <span class="lv"><i style="width:'+Math.round(L.into/L.need*100)+'%"></i></span>';
   x.title="Level "+(L.n+1)+": "+lvName(L.n)+". "+(L.need-L.into)+" XP to the next level.";
-  k.textContent="🔥 "+streakNow();k.title=streakNow()+" day"+(streakNow()===1?"":"s")+" in a row";
+  k.textContent="Streak "+streakNow();k.title=streakNow()+" day"+(streakNow()===1?"":"s")+" in a row";
 }
 var TQ={n:0,t:null};
 function toast(msg,big){
@@ -119,12 +119,12 @@ function confetti(){
 function xp(n,why){
   if(!n)return;var before=lvOf(S.xp).n,td=today(),dayBefore=dayXP();
   S.xp+=n;if(S.day.d!==td)S.day={d:td,xp:0};S.day.xp+=n;
-  if(S.streak.last!==td){S.streak.n=(S.streak.last===yday())?S.streak.n+1:1;S.streak.last=td;if(S.streak.n>1)setTimeout(function(){toast("🔥 "+S.streak.n+" days in a row!",true)},400)}
+  if(S.streak.last!==td){S.streak.n=(S.streak.last===yday())?S.streak.n+1:1;S.streak.last=td;if(S.streak.n>1)setTimeout(function(){toast(""+S.streak.n+" days in a row!",true)},400)}
   save();hud();
   TQ.n+=n;clearTimeout(TQ.t);TQ.t=setTimeout(function(){toast("+"+TQ.n+" XP");TQ.n=0},250);
   var after=lvOf(S.xp).n;
-  if(after>before){confetti();setTimeout(function(){toast("Level up! You are now a "+lvName(after)+" (level "+(after+1)+") 🎉",true)},300)}
-  else if(dayBefore<GOAL&&S.day.xp>=GOAL){confetti();setTimeout(function(){toast("Daily goal done! 🎯 Anything more is a bonus.",true)},300)}
+  if(after>before){confetti();setTimeout(function(){toast("Level up! You are now a "+lvName(after)+" (level "+(after+1)+")",true)},300)}
+  else if(dayBefore<GOAL&&S.day.xp>=GOAL){confetti();setTimeout(function(){toast("Daily goal done! Anything more is a bonus.",true)},300)}
   if(window.CAT)CAT.onXP(n,why);
 }
 GEO.xp=xp;GEO.toast=toast;GEO.confetti=confetti;GEO.lvOf=lvOf;GEO.lvName=lvName;GEO.GOAL=GOAL;GEO.streakNow=streakNow;GEO.today=today;GEO.dstr=dstr;
@@ -132,7 +132,7 @@ function fx(node,cls){if(!node)return;node.classList.remove("pop","shake");void 
 GEO.fx=fx;
 function modal(em,title,text,btns){
   var m=el("modal"),b=el("modalbox");
-  b.innerHTML='<div class="em">'+em+'</div><h2 style="margin:8px 0 6px">'+title+'</h2><p style="margin:0 auto">'+text+'</p><div class="row">'+btns.map(function(x,k){return '<button class="btn'+(k?' sec':'')+'" data-mb="'+k+'">'+x[0]+'</button>'}).join("")+'</div>';
+  b.innerHTML=(em?'<div class="em">'+em+'</div>':"")+'<h2 style="margin:8px 0 6px">'+title+'</h2><p style="margin:0 auto">'+text+'</p><div class="row">'+btns.map(function(x,k){return '<button class="btn'+(k?' sec':'')+'" data-mb="'+k+'">'+x[0]+'</button>'}).join("")+'</div>';
   m.hidden=false;var f=$("[data-mb]",b);if(f)f.focus();
   b.onclick=function(e){var t=e.target.closest("[data-mb]");if(!t)return;m.hidden=true;var fn=btns[+t.getAttribute("data-mb")][1];if(fn)fn()};
 }
@@ -140,11 +140,11 @@ function modal(em,title,text,btns){
 /* ---------- read aloud ---------- */
 var SPK=null;
 function canSpeak(){return "speechSynthesis" in window&&typeof SpeechSynthesisUtterance!=="undefined"}
-function stopSpeak(){if(canSpeak())speechSynthesis.cancel();if(SPK){SPK.setAttribute("aria-pressed","false");SPK.textContent="🔊 Read aloud"}SPK=null}
+function stopSpeak(){if(canSpeak())speechSynthesis.cancel();if(SPK){SPK.setAttribute("aria-pressed","false");SPK.textContent="Read aloud"}SPK=null}
 function speak(text,btn){
   if(!canSpeak())return;var was=SPK===btn;stopSpeak();if(was)return;
   var u=new SpeechSynthesisUtterance(text.replace(/\s+/g," ").trim());u.lang="en-GB";u.rate=.98;
-  u.onend=function(){if(SPK===btn)stopSpeak()};SPK=btn;btn.setAttribute("aria-pressed","true");btn.textContent="⏹ Stop";speechSynthesis.speak(u);
+  u.onend=function(){if(SPK===btn)stopSpeak()};SPK=btn;btn.setAttribute("aria-pressed","true");btn.textContent="Stop";speechSynthesis.speak(u);
 }
 
 /* ---------- small helpers for topic widgets ---------- */
@@ -169,14 +169,14 @@ GEO.sorter=function(host,rows0,keys){
     if(ev.target.closest("[data-reset]")){GEO.sorter(host,rows0,keys);return}
     var db=ev.target.closest("[data-def]");
     if(db){var row=db.closest(".wrow"),x=rows[+row.getAttribute("data-n")],e=glossFind(x.r[0]),f=$(".fk",row);if(!e)return;
-      if(!$("button[data-k]",row).disabled)x.helped=true;f.className="fk";f.innerHTML='<div class="why" style="margin-top:0">📖 <b>'+esc(e.term)+'</b> = '+esc(e.mean)+(x.helped?'<br><i>You used the definition, so this one comes back once more at the end.</i>':'')+'</div>';db.disabled=true;return}
+      if(!$("button[data-k]",row).disabled)x.helped=true;f.className="fk";f.innerHTML='<div class="why" style="margin-top:0"><b>'+esc(e.term)+'</b> = '+esc(e.mean)+(x.helped?'<br><i>You used the definition, so this one comes back once more at the end.</i>':'')+'</div>';db.disabled=true;return}
     var b=ev.target.closest("button[data-k]");if(!b||b.disabled)return;
     var row2=b.closest(".wrow"),n=+row2.getAttribute("data-n"),x2=rows[n],r=x2.r,ok=b.getAttribute("data-k")===r[1],f2=$(".fk",row2);
     $$("button",row2).forEach(function(y){y.disabled=true});b.setAttribute("aria-pressed","true");
     var lab=keys.filter(function(k){return k[0]===r[1]})[0][1],pick=keys.filter(function(k){return k[0]===b.getAttribute("data-k")})[0][1],e2=glossFind(r[0]);
     done++;
     var h=ok?"<b>✓ Correct.</b> "+esc(r[2]||""):"<b>✗ It's "+esc(lab)+", not "+esc(pick)+".</b> "+esc(r[2]||"")+
-      (e2?'<div class="why">📖 <b>'+esc(e2.term)+'</b> = '+esc(e2.mean)+'</div>':'')+
+      (e2?'<div class="why"><b>'+esc(e2.term)+'</b> = '+esc(e2.mean)+'</div>':'')+
       (desc(b.getAttribute("data-k"))?'<div class="why">✗ <b>'+esc(pick)+'</b> means: '+esc(desc(b.getAttribute("data-k")))+'</div>':'')+
       (desc(r[1])?'<div class="why">✓ <b>'+esc(lab)+'</b> means: '+esc(desc(r[1]))+'</div>':'');
     var again=!ok||x2.helped;
@@ -200,7 +200,7 @@ GEO.drill=function(host,streakId,make){
       var b=e.target.closest(".opt");if(!b||b.disabled)return;
       var k=+b.getAttribute("data-k"),ok=opts[k]===d.ans;
       $$(".opt",host).forEach(function(x,n){x.disabled=true;if(opts[n]===d.ans)x.classList.add("ok");else if(n===k)x.classList.add("no")});
-      st=ok?st+1:0;var se=el(streakId);if(se)se.textContent=st;if(ok)xp(st>=5?7:5);fx(host,ok?"pop":"shake");if(ok&&(st===5||st===10))toast("🔥 "+st+" in a row!",true);
+      st=ok?st+1:0;var se=el(streakId);if(se)se.textContent=st;if(ok)xp(st>=5?7:5);fx(host,ok?"pop":"shake");if(ok&&(st===5||st===10))toast(""+st+" in a row!",true);
       var fb=$(".fb",host);fb.hidden=false;fb.className="fb "+(ok?"good":"bad");
       fb.innerHTML=(ok?"<b>Yes.</b> ":"<b>No, it's "+esc(d.ans)+".</b> ")+(d.fb||"")+'<div style="margin-top:8px"><button class="btn" data-next>Next</button></div>';
     };
@@ -216,7 +216,7 @@ GEO.order=function(host,items,o){
   function draw(){
     $(".stack",host).innerHTML=items.map(function(l,n){return n<pos?'<span>'+(n+1)+'. '+esc(l)+'</span>':'<span class="empty">'+(n+1)+'. ?</span>'}).join("");
     $(".opts",host).innerHTML=pos>=items.length?"":shuffle(items.slice(pos)).map(function(l){return '<button class="opt" data-l="'+esc(l)+'">'+esc(l)+'</button>'}).join("");
-    if(pos>=items.length){var f=$(".fb",host);f.hidden=false;f.className="fb good";f.innerHTML="<b>Done! 🎉</b> "+(o.done||"");xp(15,"order solved")}
+    if(pos>=items.length){var f=$(".fb",host);f.hidden=false;f.className="fb good";f.innerHTML="<b>Done!</b> "+(o.done||"");xp(15,"order solved")}
   }
   host.onclick=function(e){
     var f=$(".fb",host);
@@ -287,7 +287,7 @@ function quiz(host,ids,o){
     if(ok){score++;combo++}else{missed.push(q);combo=0}
     tally(q,ok);mark(q,ok);xp(ok?(combo>=3?15:10):2);fx($(".opts",host),ok?"pop":"shake");
     var fb=$(".fb",host);fb.hidden=false;fb.className="fb "+(ok?"good":"bad");
-    fb.innerHTML=(ok?"<b>✓ Correct!</b> "+(combo>=3?'<span class="combo">🔥 '+combo+' in a row</span> ':''):"<b>✗ Not quite.</b> The answer is <b>"+esc(q.o[0])+"</b>. ")+esc(q.e)+(ok?"":glossWhy(q.o[0],cur.order[k].t));
+    fb.innerHTML=(ok?"<b>✓ Correct!</b> "+(combo>=3?'<span class="combo">'+combo+' in a row</span> ':''):"<b>✗ Not quite.</b> The answer is <b>"+esc(q.o[0])+"</b>. ")+esc(q.e)+(ok?"":glossWhy(q.o[0],cur.order[k].t));
     var nr=$(".nr",host);nr.hidden=false;nr.innerHTML='<button class="btn" data-act="next">'+(i===qs.length-1?"See result":"Next question")+'</button>';
   }
   function finish(up){
@@ -323,11 +323,11 @@ var steps=[];
 /* Extra material: content the teacher said is not tested. It never feeds Learn, tests, Review or Mastery. */
 function renderExtra(t){
   var host=el("v-extra"),X=t.EXTRA;host.innerHTML="";if(!X)return;
-  host.innerHTML='<h1>🟡 Extra material</h1><p class="lede">From the <b>yellow boxes</b> on the slides: <b>not tested</b>. Nothing here is in Learn, the tests, Review or Mastery.</p><div class="card">'+X.html+'</div>';
+  host.innerHTML='<h1>Extra material</h1><p class="lede">From the <b>yellow boxes</b> on the slides: <b>not tested</b>. Nothing here is in Learn, the tests, Review or Mastery.</p><div class="card">'+X.html+'</div>';
   (X.act||[]).forEach(function(a){
     if(!ACT_HOW[a.type])return;actCSS();
     var box=document.createElement("section");box.className="act";
-    box.innerHTML='<h3>🧩 '+esc(a.title)+'</h3><p class="act-how">'+ACT_HOW[a.type]+'</p><div class="act-host"></div>';
+    box.innerHTML='<h3>'+esc(a.title)+'</h3><p class="act-how">'+ACT_HOW[a.type]+'</p><div class="act-host"></div>';
     host.appendChild(box);
     var h=$(".act-host",box);
     if(a.type==="arrange")actArrange(h,a);
@@ -425,7 +425,7 @@ var C_ABBR="L";
 function glossLookup(txt){if(!GLOSS)glossBuild();var e=glossFind(txt);if(e)return e;
   var k=glossKey(txt),best=null;Object.keys(GLOSS).forEach(function(x){if(x.length>=4&&(" "+k+" ").indexOf(" "+x+" ")>=0&&(!best||x.length>glossKey(best.term).length))best=GLOSS[x]});return best}
 function glossWhy(rightTxt,pickedTxt){var out=[],seen={};
-  [[rightTxt,"✓"],[pickedTxt,"✗ You picked"]].forEach(function(p){if(!p[0])return;var e=glossLookup(p[0]);if(!e||seen[e.term])return;seen[e.term]=1;out.push('<div class="why">📖 '+(p[1]==="✓"?"":"<i>"+p[1]+":</i> ")+'<b>'+esc(e.term)+'</b> = '+esc(e.mean)+'</div>')});
+  [[rightTxt,"✓"],[pickedTxt,"✗ You picked"]].forEach(function(p){if(!p[0])return;var e=glossLookup(p[0]);if(!e||seen[e.term])return;seen[e.term]=1;out.push('<div class="why">'+(p[1]==="✓"?"":"<i>"+p[1]+":</i> ")+'<b>'+esc(e.term)+'</b> = '+esc(e.mean)+'</div>')});
   return out.join("")}
 GEO.glossWhy=glossWhy;
 /* with a mouse, hovering a word opens its definition too; a click keeps it open */
@@ -450,7 +450,7 @@ function rail(){
 function showStep(n){
   var st=tp(CUR.id);
   n=Math.max(0,Math.min(steps.length-1,n));
-  if(drillShut(n)){n=drillLimit();toast("🔒 Finish the quick drill in step "+(n+1)+" first")}
+  if(drillShut(n)){n=drillLimit();toast("Finish the quick drill in step "+(n+1)+" first")}
   st.step=n;save();
   steps.forEach(function(s,k){s.hidden=k!==n});
   stopSpeak();
@@ -463,7 +463,7 @@ function showStep(n){
 }
 el("rail").onclick=function(ev){var b=ev.target.closest("button[data-n]");if(b)showStep(+b.getAttribute("data-n"))};
 el("prev").onclick=function(){showStep(tp(CUR.id).step-1)};
-function stepDone(n){var st=tp(CUR.id);if(!st.done[n]){st.done[n]=true;save();xp(20,"step "+(n+1)+" done");if(Object.keys(st.done).filter(function(k){return st.done[k]&&+k<steps.length}).length===steps.length){confetti();setTimeout(function(){toast("Every step of this lecture done! 🏆",true)},300)}}}
+function stepDone(n){var st=tp(CUR.id);if(!st.done[n]){st.done[n]=true;save();xp(20,"step "+(n+1)+" done");if(Object.keys(st.done).filter(function(k){return st.done[k]&&+k<steps.length}).length===steps.length){confetti();setTimeout(function(){toast("Every step of this lecture done!",true)},300)}}}
 el("next").onclick=function(){var st=tp(CUR.id),n=st.step;if(drillBlocks(n)){drillNag(n);return}stepDone(n);if(n===steps.length-1)go(CUR.id+"-cards");else showStep(n+1)};
 el("steps").addEventListener("click",function(e){if(e.target.closest("[data-gocards]")){if(drillBlocks(steps.length-1)){drillNag(steps.length-1);return}stepDone(steps.length-1);go(CUR.id+"-cards")}});
 
@@ -488,13 +488,13 @@ function testMe(art){
     var tb=$("table",tw);if(!tb||tw.id)return;var cols=$("tr",tb)?$("tr",tb).children.length:0;if(cols<2)return;
     $$("tbody tr",tb).forEach(function(r){Array.prototype.slice.call(r.children).forEach(function(c,i){if(i>0)c.classList.add("ans")})});
     var id="tm"+Math.random().toString(36).slice(2,8);tw.id=id;
-    var bar=document.createElement("div");bar.className="row tmbar";bar.innerHTML='<button class="ghost" data-testme="'+id+'">🙈 Test me: hide the answers</button>'+(tw.getAttribute("data-part")?'<span style="font-size:.82rem;color:var(--mute)">table part '+tw.getAttribute("data-part")+'</span>':'');
+    var bar=document.createElement("div");bar.className="row tmbar";bar.innerHTML='<button class="ghost" data-testme="'+id+'">Test me: hide the answers</button>'+(tw.getAttribute("data-part")?'<span style="font-size:.82rem;color:var(--mute)">table part '+tw.getAttribute("data-part")+'</span>':'');
     var g=document.createElement("div");g.className="twg";tw.parentNode.insertBefore(g,tw);g.appendChild(bar);g.appendChild(tw);
   });
 }
 document.addEventListener("click",function(e){
   var b=e.target.closest("[data-testme]");
-  if(b){var w=el(b.getAttribute("data-testme"));if(!w)return;var on=w.classList.toggle("hide");$$(".rev",w).forEach(function(x){x.classList.remove("rev")});b.textContent=on?"👀 Show all answers":"🙈 Test me: hide the answers";if(on)toast("Tap a blurred cell to check yourself");return}
+  if(b){var w=el(b.getAttribute("data-testme"));if(!w)return;var on=w.classList.toggle("hide");$$(".rev",w).forEach(function(x){x.classList.remove("rev")});b.textContent=on?"Show all answers":"Test me: hide the answers";if(on)toast("Tap a blurred cell to check yourself");return}
   var c=e.target.closest(".step .hide .ans");if(c&&c.classList.contains("rev"))xp(1);
 });
 /* quick drill gates. Progress lives in S.games (value 1) because cloud sync keeps those keys. */
@@ -545,7 +545,7 @@ function stepDrill(art,n){
   var earlier=[];steps.slice(0,n).forEach(function(s){(s._words||[]).forEach(function(v){if(terms.indexOf(v)<0&&earlier.indexOf(v)<0)earlier.push(v)})});
   var d=document.createElement("div");d.className="sdwrap";var topic=CUR,tid=CUR.id;
   var ORDER=earlier.length?["mc","hc","all"]:["mc","hc"],WORDS={mc:round("mc",terms,earlier),hc:round("hc",terms,earlier),all:round("all",earlier.concat(terms),[])};
-  var NAME={mc:"Choose",hc:"🔥 Hardcore",all:"🔥 All words so far"};
+  var NAME={mc:"Choose",hc:"Hardcore",all:"All words so far"};
   art._need=drillKey(tid,n,ORDER[ORDER.length-1]);
   /* A round asks at least 20 questions when it can: the main words twice, then earlier words, then more repeats
      (no word more than 5 times). Each question is a copy with its own progress key. */
@@ -582,14 +582,14 @@ function stepDrill(art,n){
   function finish(m){
     if(passed(m))return;
     S.games[drillKey(tid,n,m)]=1;save();tabs(m);
-    if(m===ORDER[ORDER.length-1]&&d.isConnected){confetti();toast("Quick drill complete. Next step unlocked! 🔓",true)}
+    if(m===ORDER[ORDER.length-1]&&d.isConnected){confetti();toast("Quick drill complete. Next step unlocked!",true)}
     if(CUR===topic&&steps[n]===art&&$(".bitebar",art)&&curStepN()===n){drawBites(n);rail()}
   }
-  d.innerHTML='<h3>🎯 Quick drill: words from this step</h3><p style="font-size:.92rem;margin:0 0 8px">'+terms.length+(terms.length>1?' new words':' new word')+', '+WORDS.mc.length+' questions a round (words repeat). Clear '+(ORDER.length===3?'all three rounds':'both rounds')+', every question right, to unlock the next step.'+(ORDER.length===3?' The last round has '+WORDS.all.length+' questions: this step and the earlier ones.':'')+' Flashcards are extra practice.</p><div class="row sdtabs">'+ORDER.map(function(m){return '<button class="ghost" data-sm="'+m+'"></button>'}).join("")+'<button class="ghost" data-sm="fc">Flashcards</button></div><div class="sdarea"></div>';
+  d.innerHTML='<h3>Quick drill: words from this step</h3><p style="font-size:.92rem;margin:0 0 8px">'+terms.length+(terms.length>1?' new words':' new word')+', '+WORDS.mc.length+' questions a round (words repeat). Clear '+(ORDER.length===3?'all three rounds':'both rounds')+', every question right, to unlock the next step.'+(ORDER.length===3?' The last round has '+WORDS.all.length+' questions: this step and the earlier ones.':'')+' Flashcards are extra practice.</p><div class="row sdtabs">'+ORDER.map(function(m){return '<button class="ghost" data-sm="'+m+'"></button>'}).join("")+'<button class="ghost" data-sm="fc">Flashcards</button></div><div class="sdarea"></div>';
   var area=$(".sdarea",d),mode="mc",C=null,F=null,H=null,streak=0;
   function tabs(cur){
     $$("[data-sm]",$(".sdtabs",d)).forEach(function(b){var m=b.getAttribute("data-sm");b.setAttribute("aria-pressed",m===cur?"true":"false");
-      if(m==="fc")return;var open=unlocked(m);b.disabled=!open;b.textContent=(passed(m)?"✓ ":open?"":"🔒 ")+(ORDER.indexOf(m)+1)+" · "+NAME[m]});
+      if(m==="fc")return;var open=unlocked(m);b.disabled=!open;b.textContent=(passed(m)?"✓ ":open?"":"")+(ORDER.indexOf(m)+1)+" · "+NAME[m]});
   }
   function nextStage(m){return ORDER[ORDER.indexOf(m)+1]}
   function doneBox(m,extra){
@@ -610,7 +610,7 @@ function stepDrill(art,n){
   function combo(base,ok){
     if(!ok){streak=0;return ""}
     streak++;var extra=streak>=2?1:0;xp(base+extra);
-    return extra?' <span class="combo">🔥 '+streak+' in a row · +1 XP</span>':'';
+    return extra?' <span class="combo">'+streak+' in a row · +1 XP</span>':'';
   }
   function mcDraw(){
     if(!C.deck.length){doneBox("mc");return}
@@ -633,7 +633,7 @@ function stepDrill(art,n){
   }
   function fc(){tabs("fc");F={deck:shuffle(terms.slice()),flip:false,known:0,rev:F?F.rev:false};fcDraw()}
   function fcDraw(){
-    if(!F.deck.length){area.innerHTML='<div class="fb good"><b>'+(terms.length>1?'All '+terms.length+' cards':'Card')+' done! 🎉</b></div><div class="row" style="margin-top:10px"><button class="btn sec" data-fcagain>🔀 Shuffle and go again</button><button class="btn" data-sm="'+mode+'">Back to '+NAME[mode]+' →</button></div>';return}
+    if(!F.deck.length){area.innerHTML='<div class="fb good"><b>'+(terms.length>1?'All '+terms.length+' cards':'Card')+' done!</b></div><div class="row" style="margin-top:10px"><button class="btn sec" data-fcagain>Shuffle and go again</button><button class="btn" data-sm="'+mode+'">Back to '+NAME[mode]+' →</button></div>';return}
     var v=F.deck[0],front=F.rev?esc(v[2]):'<b style="font-size:1.15rem">'+esc(v[1])+'</b>',back=F.rev?'<b style="font-size:1.15rem">'+esc(v[1])+'</b>':esc(v[2]);
     area.innerHTML='<div class="row" style="justify-content:space-between;font-size:.88rem;color:var(--mute)"><span>'+F.deck.length+' card'+(F.deck.length>1?'s':'')+' left</span><label style="cursor:pointer"><input type="checkbox" data-fcrev'+(F.rev?' checked':'')+'> Meaning first</label></div>'+
       '<button class="sdcard" data-fcflip aria-label="Flip the card">'+(F.flip?'<span class="sdsmall">'+front+'</span><span>'+back+'</span>':'<span>'+front+'</span><span class="sdsmall">Tap to flip</span>')+'</button>'+
@@ -641,7 +641,7 @@ function stepDrill(art,n){
   }
   function hcDraw(){
     if(H.again)H={m:H.m,deck:spread(WORDS[H.m].slice()),n:WORDS[H.m].length};
-    if(!H.deck.length){if(H.n)xp(H.n*2+5,"hardcore");doneBox(H.m,H.n?'<br>No mistakes. 🔥':'');return}
+    if(!H.deck.length){if(H.n)xp(H.n*2+5,"hardcore");doneBox(H.m,H.n?'<br>No mistakes.':'');return}
     var v=H.deck[0];
     area.innerHTML='<p style="font-size:.88rem;color:var(--mute)">'+NAME[H.m]+' · <b>'+H.deck.length+'</b> left · no options, no hints. Type the word. A wrong word starts over, a spelling slip does not.</p><p class="qtext">'+esc(v[2])+'</p><div class="typein"><input class="hcin" autocomplete="off" autocapitalize="off" spellcheck="false" placeholder="Type the term…" aria-label="Your answer"><button class="btn" data-hcok>Check</button></div><div class="fb" hidden></div>';
     var inp=$(".hcin",area);inp.focus({preventScroll:true});
@@ -694,7 +694,7 @@ function actArrange(host,a){
     if(e.target.closest("[data-again]")){actArrange(host,a);return}
     if(!e.target.closest("[data-check]"))return;
     var right=0;$$(".act-card",list).forEach(function(x,i){var ok=$(".act-text",x).textContent===items[i];x.classList.toggle("ok",ok);x.classList.toggle("no",!ok);if(ok)right++});
-    if(right===items.length){actDone(host,"Perfect order! 🎉",a.done);if(!won){won=true;xp(12,"order solved");confetti()}}
+    if(right===items.length){actDone(host,"Perfect order!",a.done);if(!won){won=true;xp(12,"order solved");confetti()}}
     else{var f=$(".fb",host);f.hidden=false;f.className="fb bad";f.innerHTML="<b>"+right+" of "+items.length+" in the right place.</b> Move the red ones and check again.";fx(list,"shake")}
   };
   /* drag with the mouse anywhere on a card, with a finger by the ☰ handle (so the page still scrolls) */
@@ -723,7 +723,7 @@ function actMatch(host,a){
     var first=sel;sel=null;first.classList.remove("sel");
     if(first.getAttribute("data-i")===b.getAttribute("data-i")){
       first.classList.add("ok");b.classList.add("ok");found++;xp(2);
-      if(found===a.pairs.length){actDone(host,miss?"All matched! 🎉":"All matched, no mistakes! 🎉",a.done);xp(8,"pairs solved");if(!miss)confetti()}
+      if(found===a.pairs.length){actDone(host,miss?"All matched!":"All matched, no mistakes!",a.done);xp(8,"pairs solved");if(!miss)confetti()}
     }else{miss++;first.classList.add("no");b.classList.add("no");fx(b,"shake")}
   };
 }
@@ -733,7 +733,7 @@ function addActivities(art){
   list.filter(function(a){return a.step&&title.indexOf(a.step)===0&&ACT_HOW[a.type]}).forEach(function(a){
     actCSS();
     var box=document.createElement("section");box.className="act";
-    box.innerHTML='<h3>🧩 '+esc(a.title)+'</h3><p class="act-how">'+ACT_HOW[a.type]+'</p><div class="act-host"></div>';
+    box.innerHTML='<h3>'+esc(a.title)+'</h3><p class="act-how">'+ACT_HOW[a.type]+'</p><div class="act-host"></div>';
     var before=$$(":scope > .chk",art)[0]||$$(":scope > .row",art).filter(function(r){return r.querySelector("[data-gocards]")})[0];
     art.insertBefore(box,before||null);
     var host=$(".act-host",box);
@@ -784,12 +784,12 @@ function drawBites(n,scroll){
   var tail=$(".steptail",art);if(tail)tail.hidden=!full;
   var bar=$(".bitebar",art),last=bites[r-1];
   var open=$$(".chk",last).filter(function(c){var f=$(".fb",c);return f&&f.hidden});
-  var sp=canSpeak()?'<button class="speak" data-speak aria-pressed="false">🔊 Read aloud</button>':'';
+  var sp=canSpeak()?'<button class="speak" data-speak aria-pressed="false">Read aloud</button>':'';
   var isLastStep=n===steps.length-1,MORE=["Got it, next bit →","Okay, more →","Next bit →","Keep going →"];
   if(full){bar.hidden=true}
   else{bar.hidden=false;
     if(r<N)bar.innerHTML='<span class="bn">Bit '+r+' of '+N+'</span>'+sp+(open.length?'<span class="wait">Answer the check above to unlock the next bit ↑</span>':'')+'<button class="btn" data-more'+(open.length?' disabled':'')+'>'+MORE[r%MORE.length]+'</button>';
-    else bar.innerHTML='<span class="bn">🎉 Step '+(n+1)+' finished</span>'+sp+(open.length?'<span class="wait">Answer the check above first ↑</span>':drillBlocks(n)?'<span class="wait">Finish the quick drill above first ↑</span>':'')+'<button class="btn" data-stepnext'+(open.length||drillBlocks(n)?' disabled':'')+'>'+(isLastStep?"Go to the "+esc(CUR.cards.tab)+" →":"Next step →")+'</button>';
+    else bar.innerHTML='<span class="bn">Step '+(n+1)+' finished</span>'+sp+(open.length?'<span class="wait">Answer the check above first ↑</span>':drillBlocks(n)?'<span class="wait">Finish the quick drill above first ↑</span>':'')+'<button class="btn" data-stepnext'+(open.length||drillBlocks(n)?' disabled':'')+'>'+(isLastStep?"Go to the "+esc(CUR.cards.tab)+" →":"Next step →")+'</button>';
   }
   if(scroll&&last){var y=last.getBoundingClientRect().top+window.scrollY-110;window.scrollTo({top:y,behavior:"smooth"})}
 }
@@ -931,7 +931,7 @@ function vInit(t){
 function topicTile(t){
   var st=tp(t.id),d=Object.keys(st.done).filter(function(k){return st.done[k]&&+k<t.steps.length}).length,b=S.best[t.id+"-mock7"];
   var rv=S.review.filter(function(id){return ALL[id]&&ALL[id].t===t.id}).length;
-  return '<button class="tile tc'+(((t.num-1)%6)+1)+'" data-go="'+t.id+'"><span class="tn">Lecture '+t.num+'</span><span class="tt">'+esc(t.title)+'</span><span class="ts">'+esc(t.blurb)+'</span><span class="st">'+(t.mastery?'🏆 '+mStarsTxt(t)+' · ':'')+t.steps.length+' steps · '+t.Q.length+' questions · '+t.VOC.length+' terms</span><span class="pb"><i style="width:'+Math.round(d/Math.max(1,t.steps.length)*100)+'%"></i></span><span class="st">'+d+' / '+t.steps.length+' steps done'+(b?' · best mock '+b.s+'/'+b.n:'')+(rv?' · '+rv+' to review':'')+'</span></button>';
+  return '<button class="tile tc'+(((t.num-1)%6)+1)+'" data-go="'+t.id+'"><span class="tn">Lecture '+t.num+'</span><span class="tt">'+esc(t.title)+'</span><span class="ts">'+esc(t.blurb)+'</span><span class="st">'+(t.mastery?''+mStarsTxt(t)+' · ':'')+t.steps.length+' steps · '+t.Q.length+' questions · '+t.VOC.length+' terms</span><span class="pb"><i style="width:'+Math.round(d/Math.max(1,t.steps.length)*100)+'%"></i></span><span class="st">'+d+' / '+t.steps.length+' steps done'+(b?' · best mock '+b.s+'/'+b.n:'')+(rv?' · '+rv+' to review':'')+'</span></button>';
 }
 function testTopics(ts){
   if(ts.all)return GEO.topics.slice();
@@ -955,7 +955,7 @@ function testCard(ts,idx){
     ?(st.list.length+" active topic"+(st.list.length>1?"s":"")+(st.planN?" + "+st.planN+" upcoming":"")+" · "+st.qs+" questions")
     :(st.planN+" planned topic"+(st.planN>1?"s":"")+" · slides not added yet");
   var prog=st.stepsTot
-    ?(st.stepsDone+" / "+st.stepsTot+" steps done"+(st.starsTot?" · ⭐ "+st.stars+" / "+st.starsTot+" stars":""))
+    ?(st.stepsDone+" / "+st.stepsTot+" steps done"+(st.starsTot?" · ★ "+st.stars+" / "+st.starsTot+" stars":""))
     :"No active lessons yet";
   return '<button class="tile tc'+((idx%6)+1)+'" data-go="test-'+esc(ts.id)+'">'
     +'<span class="tn">'+(ts.badge?esc(ts.badge):"Exam phase")+'</span>'
@@ -974,7 +974,7 @@ function testLectures(ts,st){
   var items=[],seen={};
   st.list.forEach(function(t){var n=semOfTopic[t.id];if(n)seen[n]=1;items.push({n:n||t.num,html:topicTile(t).replace('<span class="tn">Lecture '+t.num+'</span>','<span class="tn">Topic '+t.num+'</span>')})});
   sets.forEach(function(s,k){var n=+String(s.id).replace(/\D/g,"");if(s.topic&&GEO.byId[s.topic]&&st.list.indexOf(GEO.byId[s.topic])>=0)return;seen[n]=1;
-    items.push({n:n,html:'<button class="tile tc'+(((n-1)%6)+1)+'" data-go="ap-'+esc(s.id)+'"><span class="tn">Topic '+n+'</span><span class="tt">'+esc(String(s.title).replace(/^Seminar \d+ · /,""))+'</span><span class="ts">Real seminar exercises with the formula sheet beside them. The lesson tabs come after the lecture slides are added.</span><span class="st">✏️ Exercises</span></button>'})});
+    items.push({n:n,html:'<button class="tile tc'+(((n-1)%6)+1)+'" data-go="ap-'+esc(s.id)+'"><span class="tn">Topic '+n+'</span><span class="tt">'+esc(String(s.title).replace(/^Seminar \d+ · /,""))+'</span><span class="ts">Real seminar exercises with the formula sheet beside them. The lesson tabs come after the lecture slides are added.</span><span class="st">Exercises</span></button>'})});
   (ts.planned||[]).forEach(function(p){if(seen[p.n])return;items.push({n:p.n,html:'<div class="tile planned"><span class="tn">Topic '+p.n+'</span><span class="tt">'+esc(p.title)+'</span><span class="ts">'+esc(p.sub)+'</span></div>'})});
   items.sort(function(a,b){return a.n-b.n});
   return '<h2 style="margin-top:20px">Lectures</h2><div class="tiles">'+items.map(function(x){return x.html}).join("")+'</div>';
@@ -989,10 +989,10 @@ function renderTestView(id){
   if(window.GEOPath)h+=GEOPath.cta(ts.id);
   if(window.GEOApply)h+=GEOApply.testBlock(ts.id);
   h+='<div class="card"><b>Your readiness for '+esc(ts.title)+'</b>'
-    +'<p style="margin:6px 0;color:var(--mute);font-size:.95rem">'+(st.stepsTot?st.stepsDone+' / '+st.stepsTot+' steps completed ('+pct+' %)':'No active lessons yet')+(st.starsTot?' · ⭐ '+st.stars+' / '+st.starsTot+' Mastery stars':'')+'</p>'
+    +'<p style="margin:6px 0;color:var(--mute);font-size:.95rem">'+(st.stepsTot?st.stepsDone+' / '+st.stepsTot+' steps completed ('+pct+' %)':'No active lessons yet')+(st.starsTot?' · ★ '+st.stars+' / '+st.starsTot+' Mastery stars':'')+'</p>'
     +'<div class="bar"><i style="width:'+pct+'%"></i></div>';
   if(st.qs){
-    h+='<div class="row" style="margin-top:10px"><button class="btn" id="tmock15">📝 Mock test (15 questions)</button><button class="btn sec" id="tmockall">All '+st.qs+' questions</button></div><div id="test-quiz" style="margin-top:12px"></div>';
+    h+='<div class="row" style="margin-top:10px"><button class="btn" id="tmock15">Mock test (15 questions)</button><button class="btn sec" id="tmockall">All '+st.qs+' questions</button></div><div id="test-quiz" style="margin-top:12px"></div>';
   }else{
     h+='<p style="margin:8px 0 0;color:var(--mute);font-size:.92rem">Add lecture data for this test to unlock lessons, Mastery, and mock tests.</p>';
   }
@@ -1016,9 +1016,9 @@ function renderHome(){
   if(window.GEOPath)(GEO.course.paths||[]).forEach(function(p){h+=GEOPath.cta(p)});
   var L=lvOf(S.xp),dx=dayXP(),lastT=null,lm=/^(t\d+)(?:-([a-z]+))?$/.exec(S.last||"");if(lm&&GEO.byId[lm[1]])lastT=GEO.byId[lm[1]];
   var VN={learn:"Learn",cards:"cards",games:"Games",mock:"Mock test",review:"Review",sheet:"Cheat sheet",names:"names",vocab:"Vocabulary"};
-  h+='<div class="card"><div class="goal"><div class="ring" style="--p:'+Math.min(100,Math.round(dx/GOAL*100))+'"><span>'+Math.min(100,Math.round(dx/GOAL*100))+'%</span></div><div><b>Today: '+dx+' / '+GOAL+' XP</b>'+(dx>=GOAL?' 🎯 goal done!':'')+'<br><span style="color:var(--mute);font-size:.92rem">Level '+(L.n+1)+': <b>'+lvName(L.n)+'</b> · '+(L.need-L.into)+' XP to level up · 🔥 '+streakNow()+' day streak</span></div></div>';
-  h+='<div class="startbig">'+(lastT?'<button data-go="'+esc(S.last)+'">▶ Pick up where you left off<small>L'+lastT.num+' '+esc(lastT.short)+(lm[2]?' · '+(VN[lm[2]]||lm[2]):' · Overview')+'</small></button>':'')+(next?'<button class="'+(lastT?'sec':'')+'" data-quickt="'+next.id+'">⚡ Quick 5 for the next test<small>L'+next.num+' '+esc(next.short)+', 2 minutes</small></button>':'')+'<button class="sec" id="homefocus">⏱ 10-minute focus sprint<small>Timer on, phone away, bonus XP</small></button></div></div>';
-  GEO.mDue().forEach(function(t){h+='<div class="card" style="border-color:var(--teach)"><b>🔁 Mastery check due: L'+t.num+' '+esc(t.short)+'</b><p style="margin:4px 0 8px">10 quick items to keep your stars bright.</p><button class="btn" data-go="'+t.id+'-mastery">Do it now</button></div>'});
+  h+='<div class="card"><div class="goal"><div class="ring" style="--p:'+Math.min(100,Math.round(dx/GOAL*100))+'"><span>'+Math.min(100,Math.round(dx/GOAL*100))+'%</span></div><div><b>Today: '+dx+' / '+GOAL+' XP</b>'+(dx>=GOAL?' goal done!':'')+'<br><span style="color:var(--mute);font-size:.92rem">Level '+(L.n+1)+': <b>'+lvName(L.n)+'</b> · '+(L.need-L.into)+' XP to level up · '+streakNow()+' day streak</span></div></div>';
+  h+='<div class="startbig">'+(lastT?'<button data-go="'+esc(S.last)+'">▶ Pick up where you left off<small>L'+lastT.num+' '+esc(lastT.short)+(lm[2]?' · '+(VN[lm[2]]||lm[2]):' · Overview')+'</small></button>':'')+(next?'<button class="'+(lastT?'sec':'')+'" data-quickt="'+next.id+'">Quick 5 for the next test<small>L'+next.num+' '+esc(next.short)+', 2 minutes</small></button>':'')+'<button class="sec" id="homefocus">10-minute focus sprint<small>Timer on, phone away, bonus XP</small></button></div></div>';
+  GEO.mDue().forEach(function(t){h+='<div class="card" style="border-color:var(--teach)"><b>Mastery check due: L'+t.num+' '+esc(t.short)+'</b><p style="margin:4px 0 8px">10 quick items to keep your stars bright.</p><button class="btn" data-go="'+t.id+'-mastery">Do it now</button></div>'});
   if(next)h+='<div class="card nexttest"><h2>Next test: '+esc(next.next)+'</h2><p>The 5-minute test covers <b>lecture '+next.num+': '+esc(next.title)+'</b>.</p><div class="row"><button class="btn" data-go="'+next.id+'">Open lecture '+next.num+'</button><button class="btn sec" data-go="'+next.id+'-mock">Mock test</button></div></div>';
   if(Array.isArray(GEO.course.tests)&&GEO.course.tests.length){
     h+='<h2 style="margin-top:20px">Study by test</h2><div class="tiles">'+GEO.course.tests.map(testCard).join("")+'</div>';
@@ -1081,7 +1081,7 @@ el("dsearch").oninput=dictTable;
 function progress(){
   var t=CUR,st=tp(t.id),d=Object.keys(st.done).filter(function(k){return st.done[k]&&+k<t.steps.length}).length,b=S.best[t.id+"-mock7"];
   var sb=el("startbig");if(sb){var all=d>=t.steps.length;
-    sb.innerHTML=(hasApply(t)?'<button data-v="apply">✏️ Apply: real seminar exercises<small>Formula sheet next to each task. Find the value, interpret it, earn XP.</small></button>':'')+'<button data-v="learn"'+(hasApply(t)?' class="sec"':'')+'>▶ '+(d===0?"Start learning":all?"Learn it again":"Continue learning")+'<small>'+(d===0?"Step 1 of "+t.steps.length+", in short bits":all?"All "+t.steps.length+" steps done ✓":"Step "+(st.step+1)+" of "+t.steps.length)+'</small></button><button class="sec" data-quick>⚡ Quick 5 questions<small>2 minutes, no timer. Easiest way in.</small></button><button class="sec" data-v="'+(t.mastery?"mastery":"games")+'">'+(t.mastery?'🏆 Mastery '+mStarsTxt(t)+'<small>Repeat everything until you know it cold</small></button><button class="sec" data-v="games">':'')+'🎮 Games<small>Lightning round, match pairs, type it</small></button>';}
+    sb.innerHTML=(hasApply(t)?'<button data-v="apply">Apply: real seminar exercises<small>Formula sheet next to each task. Find the value, interpret it, earn XP.</small></button>':'')+'<button data-v="learn"'+(hasApply(t)?' class="sec"':'')+'>▶ '+(d===0?"Start learning":all?"Learn it again":"Continue learning")+'<small>'+(d===0?"Step 1 of "+t.steps.length+", in short bits":all?"All "+t.steps.length+" steps done ✓":"Step "+(st.step+1)+" of "+t.steps.length)+'</small></button><button class="sec" data-quick>Quick 5 questions<small>2 minutes, no timer. Easiest way in.</small></button><button class="sec" data-v="'+(t.mastery?"mastery":"games")+'">'+(t.mastery?'Mastery '+mStarsTxt(t)+'<small>Repeat everything until you know it cold</small></button><button class="sec" data-v="games">':'')+'Games<small>Lightning round, match pairs, type it</small></button>';}
   var rv=S.review.filter(function(id){return ALL[id]&&ALL[id].t===t.id}).length;
   el("progress").innerHTML='<button class="mcard" data-v="learn"><b>Learn, step by step</b><small>'+d+' of '+t.steps.length+' steps done</small></button><button class="mcard" data-v="cards"><b>'+esc(t.cards.tab)+'</b><small>Flip, then play "'+esc(t.cards.who||"Which one am I?")+'"</small></button><button class="mcard" data-v="games"><b>Games</b><small>'+(S.games[t.id+"-tf"]?'Lightning best '+S.games[t.id+"-tf"]:'Quick 5, lightning round, match, type it')+'</small></button><button class="mcard" data-v="mock"><b>Mock test</b><small>'+(b?'Best '+b.s+' / '+b.n:'Not tried yet')+'</small></button><button class="mcard" data-v="review"><b>Review</b><small>'+rv+' to clear</small></button><button class="mcard" data-v="vocab"><b>Vocabulary</b><small>'+t.VOC.length+' terms: flashcards, quiz, dictionary</small></button><button class="mcard" data-v="names"><b>'+esc(t.names.tab)+'</b><small>'+esc(t.names.small||"What you need to know")+'</small></button>';
 }
@@ -1095,7 +1095,7 @@ function gamesInit(){
   var tfb=S.games[CUR.id+"-tf"],mb=S.games[CUR.id+"-match"];
   $('#gamepick [data-g="tf"] small').textContent="60 seconds of true or false."+(tfb?" Your record: "+tfb+".":" Set a record!");
   $('#gamepick [data-g="match"] small').textContent="Connect 6 terms with their meanings."+(mb?" Best: "+mb+" s.":"");
-  el("gamebox").innerHTML='<p style="color:var(--mute);margin:0">Pick a game above. Not sure? Start with ⚡ Quick 5.</p>';
+  el("gamebox").innerHTML='<p style="color:var(--mute);margin:0">Pick a game above. Not sure? Start with Quick 5.</p>';
   if(GM.auto){var g=GM.auto;GM.auto=null;startGame(g)}
 }
 el("gamepick").onclick=function(e){var b=e.target.closest("[data-g]");if(b)startGame(b.getAttribute("data-g"))};
@@ -1105,7 +1105,7 @@ function startGame(g){
   if(g==="quick"){
     var rv=shuffle(S.review.filter(function(id){return ALL[id]&&ALL[id].t===CUR.id})).slice(0,2);
     var rest=shuffle(CUR.Q.filter(function(q){return !q.x&&rv.indexOf(q.id)<0}).map(function(q){return q.id})).slice(0,5-rv.length);
-    box.innerHTML='<h2 style="margin-bottom:8px">⚡ Quick 5</h2><div id="gq"></div>';
+    box.innerHTML='<h2 style="margin-bottom:8px">Quick 5</h2><div id="gq"></div>';
     quiz(el("gq"),shuffle(rv.concat(rest)),{again:function(){startGame("quick")},againLabel:"Another 5",reviewHash:CUR.id+"-review"});
   }
   if(g==="tf")tfGame(box);
@@ -1116,7 +1116,7 @@ function startGame(g){
 /* lightning round: true or false */
 function tfGame(box){
   var pool=CUR.Q.filter(function(q){return !q.x}),key=CUR.id+"-tf";
-  box.innerHTML='<h2>⏱ Lightning round</h2><p>You see a question and an answer. Is the answer <b>right</b>? Tap ✓ or ✗ as fast as you can. 60 seconds. Keyboard: ← right, → wrong.</p><p>Your record: <b>'+(S.games[key]||0)+'</b></p><button class="btn" id="tfgo">Start!</button>';
+  box.innerHTML='<h2>Lightning round</h2><p>You see a question and an answer. Is the answer <b>right</b>? Tap ✓ or ✗ as fast as you can. 60 seconds. Keyboard: ← right, → wrong.</p><p>Your record: <b>'+(S.games[key]||0)+'</b></p><button class="btn" id="tfgo">Start!</button>';
   el("tfgo").onclick=function(){
     var left=60,score=0,n=0,miss=[],cur=null,used=[];
     function nextQ(){var q;var tries=0;do{q=pool[Math.floor(Math.random()*pool.length)];tries++}while(used.indexOf(q.id)>=0&&tries<30);used.push(q.id);if(used.length>pool.length-2)used=[];
@@ -1133,7 +1133,7 @@ function tfGame(box){
     GM.t=setInterval(function(){left--;var tt=el("tft");if(tt)tt.textContent=left;if(left<=10&&tt)tt.style.color="var(--no)";if(left<=0){gameStop();end()}},1000);
     function end(){cur=null;var rec=score>(S.games[key]||0);if(rec){S.games[key]=score;save()}
       xp(score*2+5,"lightning round");if(rec&&score>0){confetti()}
-      box.innerHTML='<h2>⏱ Time!</h2><div class="score">'+score+' / '+n+'</div><p>'+(rec&&score>0?'<b>New record! 🏆</b>':'Record: '+(S.games[key]||0))+'</p>'+(miss.length?'<p>Learn these (they are now in Review):</p><ul>'+miss.map(function(q){return '<li>'+esc(q.q)+'<br><b>'+esc(q.o[0])+'</b></li>'}).join("")+'</ul>':'<p>No mistakes!</p>')+'<button class="btn" id="tfagain">Play again</button>';
+      box.innerHTML='<h2>Time!</h2><div class="score">'+score+' / '+n+'</div><p>'+(rec&&score>0?'<b>New record!</b>':'Record: '+(S.games[key]||0))+'</p>'+(miss.length?'<p>Learn these (they are now in Review):</p><ul>'+miss.map(function(q){return '<li>'+esc(q.q)+'<br><b>'+esc(q.o[0])+'</b></li>'}).join("")+'</ul>':'<p>No mistakes!</p>')+'<button class="btn" id="tfagain">Play again</button>';
       el("tfagain").onclick=function(){tfGame(box);el("tfgo").click()}}
   };
 }
@@ -1144,14 +1144,14 @@ function matchGame(box){
   for(var i=0;i<pool.length&&pick.length<6;i++){var v=pool[i];if(pick.some(function(p){return p[1]===v[1]||p[2]===v[2]||CUR.VCON.some(function(g){return g.indexOf(p[1])>=0&&g.indexOf(v[1])>=0})}))continue;pick.push(v)}
   var L=shuffle(pick.map(function(v,k){return k})),Rr=shuffle(pick.map(function(v,k){return k}));
   var sel=null,done=0,err=0,t0=0;
-  box.innerHTML='<h2>🧩 Match pairs</h2><p>Tap a term, then its meaning. <span id="mstat" style="color:var(--mute)">Timer starts on your first tap.</span></p><div class="match">'+L.map(function(k,i){return '<button class="term" data-s="t" data-k="'+k+'">'+esc(pick[k][1])+'</button><button data-s="m" data-k="'+Rr[i]+'">'+esc(pick[Rr[i]][2])+'</button>'}).join("")+'</div>';
+  box.innerHTML='<h2>Match pairs</h2><p>Tap a term, then its meaning. <span id="mstat" style="color:var(--mute)">Timer starts on your first tap.</span></p><div class="match">'+L.map(function(k,i){return '<button class="term" data-s="t" data-k="'+k+'">'+esc(pick[k][1])+'</button><button data-s="m" data-k="'+Rr[i]+'">'+esc(pick[Rr[i]][2])+'</button>'}).join("")+'</div>';
   var grid=$(".match",box);
   grid.onclick=function(e){var b=e.target.closest("button");if(!b||b.classList.contains("done"))return;if(!t0)t0=Date.now();
     $$(".bad",grid).forEach(function(x){x.classList.remove("bad")});
     if(!sel||sel.getAttribute("data-s")===b.getAttribute("data-s")){if(sel)sel.classList.remove("sel");sel=b;b.classList.add("sel");return}
     if(sel.getAttribute("data-k")===b.getAttribute("data-k")){sel.classList.add("done");b.classList.add("done");sel.classList.remove("sel");done++;sel=null;xp(2);
       if(done===pick.length){var sec=Math.round((Date.now()-t0)/1000),best=S.games[key],rec=!best||sec<best;if(rec){S.games[key]=sec;save()}xp(Math.max(5,20-err*2),"match");confetti();
-        box.innerHTML='<h2>🧩 All matched!</h2><div class="score">'+sec+' s</div><p>'+err+' wrong tap'+(err===1?'':'s')+'. '+(rec?'<b>New best time! 🏆</b>':'Best: '+best+' s')+'</p><ul>'+pick.map(function(v){return '<li><b>'+esc(v[1])+'</b>: '+esc(v[2])+'</li>'}).join("")+'</ul><button class="btn" id="magain">New pairs</button>';
+        box.innerHTML='<h2>All matched!</h2><div class="score">'+sec+' s</div><p>'+err+' wrong tap'+(err===1?'':'s')+'. '+(rec?'<b>New best time!</b>':'Best: '+best+' s')+'</p><ul>'+pick.map(function(v){return '<li><b>'+esc(v[1])+'</b>: '+esc(v[2])+'</li>'}).join("")+'</ul><button class="btn" id="magain">New pairs</button>';
         el("magain").onclick=function(){matchGame(box)}}}
     else{err++;sel.classList.add("bad");b.classList.add("bad");fx(b,"shake");sel.classList.remove("sel");sel=null;el("mstat").textContent=err+" wrong tap"+(err===1?"":"s")}
   };
@@ -1164,9 +1164,9 @@ function typeGame(box){
   var deck=shuffle(CUR.VOC.filter(function(v){return v[1].length<=28})).slice(0,8),i=0,score=0,again=[],hintN=0;
   function draw(){
     if(i>=deck.length){xp(score*3+5,"type it");if(score===deck.length)confetti();
-      box.innerHTML='<h2>⌨️ Done!</h2><div class="score">'+score+' / '+deck.length+'</div>'+(again.length?'<p>Practise these:</p><ul>'+again.map(function(v){return '<li><b>'+esc(v[1])+'</b>: '+esc(v[2])+'</li>'}).join("")+'</ul>':'<p>Perfect recall! 🧠</p>')+'<button class="btn" id="tyagain">8 new words</button>';el("tyagain").onclick=function(){typeGame(box)};return}
+      box.innerHTML='<h2>Done!</h2><div class="score">'+score+' / '+deck.length+'</div>'+(again.length?'<p>Practise these:</p><ul>'+again.map(function(v){return '<li><b>'+esc(v[1])+'</b>: '+esc(v[2])+'</li>'}).join("")+'</ul>':'<p>Perfect recall!</p>')+'<button class="btn" id="tyagain">8 new words</button>';el("tyagain").onclick=function(){typeGame(box)};return}
     var v=deck[i];hintN=0;
-    box.innerHTML='<h2>⌨️ Type it</h2><div class="qhead"><span>Word '+(i+1)+' of '+deck.length+'</span><span class="chip">'+esc(v[0])+'</span></div><div class="bar"><i style="width:'+(i/deck.length*100)+'%"></i></div><p class="qtext">'+esc(v[2])+'</p><div class="typein"><input id="tyin" autocomplete="off" autocapitalize="off" spellcheck="false" placeholder="Type the term…" aria-label="Your answer"><button class="btn" id="tyok">Check</button></div><div class="row" style="margin-top:8px"><button class="ghost" id="tyhint">Hint: show a letter</button><button class="ghost" id="tyskip">I don\'t know</button></div><p class="hint" id="tyh"></p><div class="fb" hidden></div>';
+    box.innerHTML='<h2>Type it</h2><div class="qhead"><span>Word '+(i+1)+' of '+deck.length+'</span><span class="chip">'+esc(v[0])+'</span></div><div class="bar"><i style="width:'+(i/deck.length*100)+'%"></i></div><p class="qtext">'+esc(v[2])+'</p><div class="typein"><input id="tyin" autocomplete="off" autocapitalize="off" spellcheck="false" placeholder="Type the term…" aria-label="Your answer"><button class="btn" id="tyok">Check</button></div><div class="row" style="margin-top:8px"><button class="ghost" id="tyhint">Hint: show a letter</button><button class="ghost" id="tyskip">I don\'t know</button></div><p class="hint" id="tyh"></p><div class="fb" hidden></div>';
     var inp=el("tyin");inp.focus();
     function fin(ok,typo){var fb=$(".fb",box);fb.hidden=false;fb.className="fb "+(ok?"good":"bad");
       fb.innerHTML=(ok?"<b>✓ Yes!</b> "+(typo?"(spelled <b>"+esc(v[1])+"</b>) ":""):"<b>✗ It's "+esc(v[1])+".</b> ")+'<div style="margin-top:8px"><button class="btn" id="tynext">Next</button></div>';
@@ -1204,7 +1204,7 @@ function mPct(t,k){var m=mst(t),it=mItems(t);if(m.stars[k])return 100;if(m.cur!=
 function mStatus(t,k){var m=mst(t);if(m.stars[k])return (m.faded===k?"faded":"done");if(k===m.cur){if(k===4&&m.unlock4&&ymd()<m.unlock4)return "wait";return "open"}return "locked"}
 function mDue(t){var m=mst(t);return !!(m.chk&&m.chk.due&&ymd()>=m.chk.due)||m.faded}
 GEO.mDue=function(){return GEO.topics.filter(function(t){return t.mastery&&S.mas&&S.mas[t.id]&&mDue(t)})};
-function mStarsTxt(t){var m=mst(t),s="";for(var k=1;k<=4;k++)s+=m.stars[k]?(m.faded===k?"☆":"⭐"):"☆";return s}
+function mStarsTxt(t){var m=mst(t),s="";for(var k=1;k<=4;k++)s+=m.stars[k]?(m.faded===k?"☆":"★"):"☆";return s}
 GEO.mStarsTxt=mStarsTxt;
 
 /* -- build one task for an item in a star's format -- */
@@ -1260,7 +1260,7 @@ function spellLock(word,done){
     s.textContent=".spell{position:fixed;inset:0;z-index:60;background:var(--card,#fff);color:var(--ink,#111);display:flex;padding:16px;overflow:auto}.spell-in{margin:auto;width:100%;max-width:520px;text-align:center}.spell-word{font-size:2rem;font-weight:800;margin:16px 0;overflow-wrap:anywhere;user-select:none;-webkit-user-select:none}.spell-word.blur{filter:blur(9px)}.spell-n{font-weight:700;min-height:1.5em}.spell-row{display:flex;gap:8px}.spell-row input{flex:1;min-width:0;font:inherit;font-size:16px;padding:10px;border:2px solid var(--mute,#666);border-radius:10px;background:var(--card,#fff);color:inherit}";
     document.head.appendChild(s)}
   var box=document.createElement("div");box.className="spell";box.setAttribute("role","dialog");box.setAttribute("aria-modal","true");box.setAttribute("aria-label","Spelling practice");
-  box.innerHTML='<div class="spell-in"><h2>✏️ Spelling practice</h2><p>You made a spelling mistake. Type the word correctly <b>'+SPELL_N+' times in a row</b>.</p><p class="spell-word">'+esc(word)+'</p><p class="spell-n" aria-live="polite"></p><div class="spell-row"><input autocomplete="off" autocorrect="off" autocapitalize="off" spellcheck="false" aria-label="Type the word"><button type="button" class="btn">Check</button></div></div>';
+  box.innerHTML='<div class="spell-in"><h2>Spelling practice</h2><p>You made a spelling mistake. Type the word correctly <b>'+SPELL_N+' times in a row</b>.</p><p class="spell-word">'+esc(word)+'</p><p class="spell-n" aria-live="polite"></p><div class="spell-row"><input autocomplete="off" autocorrect="off" autocapitalize="off" spellcheck="false" aria-label="Type the word"><button type="button" class="btn">Check</button></div></div>';
   var n=0,inp=box.querySelector("input"),shown=box.querySelector(".spell-word"),count=box.querySelector(".spell-n");
   function paint(msg){count.textContent=n+" / "+SPELL_N+(msg?" · "+msg:"");shown.classList.toggle("blur",n>0)}
   /* nothing behind the window may react to the keyboard or take the focus */
@@ -1306,14 +1306,14 @@ function mNext(){
   var e=MS.q[0];
   if(MS.star===1&&e.it.k==="v"&&Math.random()<.35){var vs=MS.q.filter(function(x){return x.it.k==="v"}).slice(0,4);if(vs.length>=4){mMatch(vs);return}}
   var T=mTask(e.it,MS.star);MS.T=T;MS.tried=0;MS.picked=null;
-  var head='<div class="qhead"><span>'+(MS.kind==="boss"?"👑 Boss round":MS.kind==="check"?"🔁 Memory check":MS.kind==="refresh"?"✨ Refresh":"⭐".repeat(MS.star)+" "+MSTAR[MS.star].n)+' · '+MS.done+' / '+MS.total+'</span>'+(MS.combo>=3?'<span class="combo">🔥 '+MS.combo+'</span>':'<span class="chip">'+esc(stepName(e.it))+'</span>')+'</div><div class="bar"><i style="width:'+Math.round(MS.done/Math.max(1,MS.total)*100)+'%"></i></div>'+(MS.star===4?'<div class="mtimer"><i></i></div>':'');
+  var head='<div class="qhead"><span>'+(MS.kind==="boss"?"Boss round":MS.kind==="check"?"Memory check":MS.kind==="refresh"?"Refresh":"★".repeat(MS.star)+" "+MSTAR[MS.star].n)+' · '+MS.done+' / '+MS.total+'</span>'+(MS.combo>=3?'<span class="combo">'+MS.combo+' in a row</span>':'<span class="chip">'+esc(stepName(e.it))+'</span>')+'</div><div class="bar"><i style="width:'+Math.round(MS.done/Math.max(1,MS.total)*100)+'%"></i></div>'+(MS.star===4?'<div class="mtimer"><i></i></div>':'');
   var body=(T.lab?'<p class="mlab">'+T.lab+'</p>':'')+'<p class="qtext">'+T.q+'</p>';
   if(T.type==="tf")body+='<div class="tf"><button class="t" data-tf="1">✓ Right</button><button class="f" data-tf="0">✗ Wrong</button></div>';
-  if(T.type==="mc")body+=(T.hide?'<button class="btn sec" data-reveal style="width:100%;margin:6px 0">🧠 I have my answer in mind: show the options</button>':'')+'<div class="opts"'+(T.hide?' hidden':'')+'>'+T.opts.map(function(o,i){return '<button class="opt" data-o="'+i+'">'+esc(o)+'</button>'}).join("")+'</div>';
+  if(T.type==="mc")body+=(T.hide?'<button class="btn sec" data-reveal style="width:100%;margin:6px 0">I have my answer in mind: show the options</button>':'')+'<div class="opts"'+(T.hide?' hidden':'')+'>'+T.opts.map(function(o,i){return '<button class="opt" data-o="'+i+'">'+esc(o)+'</button>'}).join("")+'</div>';
   if(T.type==="type")body+='<div class="typein"><input id="min" autocomplete="off" autocapitalize="off" spellcheck="false" placeholder="Type it…" aria-label="Your answer"><button class="btn" data-ok>Check</button></div>'+(T.hint?'<div class="row" style="margin-top:8px"><button class="ghost" data-mh>Hint: show a letter</button></div><p class="hint" id="mh"></p>':'');
   box.innerHTML=head+body+'<div class="fb" hidden></div>';
   MS.hint=0;var inp=el("min");if(inp)inp.focus();
-  if(MS.star===4){var t0=Date.now(),bar=$(".mtimer i",box);MS.tmr=setInterval(function(){var f=(Date.now()-t0)/(MSEC*1000);if(bar)bar.style.width=Math.min(100,f*100)+"%";if(f>=1){mStop();mAnswer(false,"⏱ Time's up.")}},200)}
+  if(MS.star===4){var t0=Date.now(),bar=$(".mtimer i",box);MS.tmr=setInterval(function(){var f=(Date.now()-t0)/(MSEC*1000);if(bar)bar.style.width=Math.min(100,f*100)+"%";if(f>=1){mStop();mAnswer(false,"Time's up.")}},200)}
 }
 function stepName(it){var s=CUR.steps[it.st];return s?"Step "+(it.st+1):""}
 function mAnswer(ok,note,typo){
@@ -1339,7 +1339,7 @@ function mAnswer(ok,note,typo){
 function mMatch(list){
   var box=el("mbox");list.forEach(function(e){MS.q.splice(MS.q.indexOf(e),1)});
   var L=shuffle(list.slice()),R=shuffle(list.slice()),sel=null,done=0,bad={};
-  box.innerHTML='<div class="qhead"><span>⭐ Recognise · '+MS.done+' / '+MS.total+'</span><span class="chip">match</span></div><div class="bar"><i style="width:'+Math.round(MS.done/Math.max(1,MS.total)*100)+'%"></i></div><p class="mlab">Match each term with its meaning</p><div class="match">'+L.map(function(e,i){return '<button class="term" data-s="t" data-k="'+list.indexOf(e)+'">'+esc(e.it.v[1])+'</button><button data-s="m" data-k="'+list.indexOf(R[i])+'">'+esc(R[i].it.v[2])+'</button>'}).join("")+'</div>';
+  box.innerHTML='<div class="qhead"><span>★ Recognise · '+MS.done+' / '+MS.total+'</span><span class="chip">match</span></div><div class="bar"><i style="width:'+Math.round(MS.done/Math.max(1,MS.total)*100)+'%"></i></div><p class="mlab">Match each term with its meaning</p><div class="match">'+L.map(function(e,i){return '<button class="term" data-s="t" data-k="'+list.indexOf(e)+'">'+esc(e.it.v[1])+'</button><button data-s="m" data-k="'+list.indexOf(R[i])+'">'+esc(R[i].it.v[2])+'</button>'}).join("")+'</div>';
   var grid=$(".match",box);
   grid.onclick=function(ev){var b=ev.target.closest("button");if(!b||b.classList.contains("done"))return;$$(".bad",grid).forEach(function(x){x.classList.remove("bad")});
     if(!sel||sel.getAttribute("data-s")===b.getAttribute("data-s")){if(sel)sel.classList.remove("sel");sel=b;b.classList.add("sel");return}
@@ -1354,41 +1354,41 @@ function mMatch(list){
 }
 function mFinish(){
   var t=CUR,m=mst(t),box=el("mbox"),k=MS.star,h="";
-  if(MS.kind==="round"){xp(15,"round done");var p=mPct(t,k);h='<h2>Round done! 💪</h2><p>'+"⭐".repeat(k)+' '+MSTAR[k].n+': <b>'+p+' %</b> mastered.</p><p>'+(MS.wrong?MS.wrong+" mistake"+(MS.wrong>1?"s":"")+", all fixed in the round.":"No mistakes!")+'</p>';
+  if(MS.kind==="round"){xp(15,"round done");var p=mPct(t,k);h='<h2>Round done!</h2><p>'+"★".repeat(k)+' '+MSTAR[k].n+': <b>'+p+' %</b> mastered.</p><p>'+(MS.wrong?MS.wrong+" mistake"+(MS.wrong>1?"s":"")+", all fixed in the round.":"No mistakes!")+'</p>';
     h+='<div class="row"><button class="btn" data-mgo>Next round →</button><button class="btn sec" data-mbreak>Take a break</button></div>'}
   else if(MS.kind==="boss"){m.stars[k]=ymd();m.cur=k+1;m.got={};m.boss=false;if(m.faded===k)m.faded=0;m.chk={star:k,due:ymd(1),i:0};if(k===3)m.unlock4=ymd(1);save();
     xp(100,"star "+k+" earned");confetti();setTimeout(confetti,700);
-    h='<h2>'+"⭐".repeat(k)+' Star '+k+' earned! 🏆</h2><p>Every item of this lecture right at the <b>'+MSTAR[k].n+'</b> level.</p>'+(k<4?(k===3?'<p>⭐4 unlocks <b>tomorrow</b>: sleeping on it makes it stick.</p>':'<p>Next: ⭐'+(k+1)+' '+MSTAR[k+1].n+'. '+MSTAR[k+1].d+'.</p>'):'<p><b>You have fully mastered this lecture.</b> Short memory checks will keep it fresh.</p>')+'<p class="hint">A quick memory check of this star comes back tomorrow.</p>'+(k<3?'<div class="row"><button class="btn" data-mgo>Start ⭐'+(k+1)+' →</button></div>':'')}
+    h='<h2>'+"★".repeat(k)+' Star '+k+' earned!</h2><p>Every item of this lecture right at the <b>'+MSTAR[k].n+'</b> level.</p>'+(k<4?(k===3?'<p>★4 unlocks <b>tomorrow</b>: sleeping on it makes it stick.</p>':'<p>Next: ★'+(k+1)+' '+MSTAR[k+1].n+'. '+MSTAR[k+1].d+'.</p>'):'<p><b>You have fully mastered this lecture.</b> Short memory checks will keep it fresh.</p>')+'<p class="hint">A quick memory check of this star comes back tomorrow.</p>'+(k<3?'<div class="row"><button class="btn" data-mgo>Start ★'+(k+1)+' →</button></div>':'')}
   else if(MS.kind==="check"){var pass=MS.wrong<=1;
     if(pass){m.chk.i++;m.chk.due=m.chk.i<MCHK.length?ymd(MCHK[m.chk.i]):"";xp(20,"memory check");h='<h2>Memory check passed ✓</h2><p>'+(m.chk.due?'Next check in '+MCHK[m.chk.i]+' days.':'This star is now solid. No more checks needed.')+'</p>'}
     else{m.faded=k;m.chk.due=ymd();h='<h2>This star faded a bit ☆</h2><p>'+MS.wrong+' mistakes. Do a short <b>refresh round</b> to bring the star back. It is quick, and it is exactly how memory gets stronger.</p><div class="row"><button class="btn" data-mrefresh>Refresh now</button></div>'}
     save()}
-  else if(MS.kind==="refresh"){m.faded=0;m.chk={star:k,due:ymd(1),i:0};save();xp(30,"star restored");confetti();h='<h2>Star restored ⭐</h2><p>Next memory check tomorrow.</p>'}
+  else if(MS.kind==="refresh"){m.faded=0;m.chk={star:k,due:ymd(1),i:0};save();xp(30,"star restored");confetti();h='<h2>Star restored ★</h2><p>Next memory check tomorrow.</p>'}
   MS=null;box.innerHTML=h;el("v-mastery").classList.remove("insession");mDraw(true);
 }
 function mDraw(keepBox){
   var t=CUR,m=mst(t),it=mItems(t),h='';
   for(var k=1;k<=4;k++){var st=mStatus(t,k),p=mPct(t,k);
-    h+='<div class="mstar '+st+'"><div class="ms">'+"⭐".repeat(k)+'</div><b>'+MSTAR[k].n+'</b><small>'+MSTAR[k].d+'</small><div class="pb"><i style="width:'+p+'%"></i></div><small class="mst">'+(st==="done"?"Earned ✓":st==="faded"?"Faded: refresh it":st==="wait"?"Unlocks tomorrow":st==="locked"?"🔒 Locked":p+" % mastered")+'</small></div>'}
+    h+='<div class="mstar '+st+'"><div class="ms">'+"★".repeat(k)+'</div><b>'+MSTAR[k].n+'</b><small>'+MSTAR[k].d+'</small><div class="pb"><i style="width:'+p+'%"></i></div><small class="mst">'+(st==="done"?"Earned ✓":st==="faded"?"Faded: refresh it":st==="wait"?"Unlocks tomorrow":st==="locked"?"Locked":p+" % mastered")+'</small></div>'}
   el("mstars").innerHTML=h;
   var due=mDue(t),cur=m.cur,act="";
-  if(m.faded)act='<button data-mrefresh>✨ Refresh '+"⭐".repeat(m.faded)+'<small>The star faded. One short round brings it back.</small></button>';
-  else if(due)act='<button data-mcheck>🔁 Memory check: '+"⭐".repeat(m.chk.star)+'<small>10 quick items. Due today.</small></button>';
+  if(m.faded)act='<button data-mrefresh>Refresh '+"★".repeat(m.faded)+'<small>The star faded. One short round brings it back.</small></button>';
+  else if(due)act='<button data-mcheck>Memory check: '+"★".repeat(m.chk.star)+'<small>10 quick items. Due today.</small></button>';
   if(cur<=4&&mStatus(t,cur)==="open"){var pend=it.filter(function(x){return (m.got[x.id]||0)<MSTAR[cur].tgt}).length;
-    act+='<button class="'+(act?"sec":"")+'" data-mgo>▶ '+(pend?(mPct(t,cur)?"Continue":"Start")+" "+"⭐".repeat(cur)+" "+MSTAR[cur].n:"👑 Boss round for ⭐"+cur)+'<small>'+(pend?pend+" items left · rounds of "+MROUND+", stop any time":"15 mixed items from the whole lecture. Get them all right to earn the star.")+'</small></button>'}
-  else if(cur===4&&mStatus(t,4)==="wait")act+='<button class="sec" disabled>⭐⭐⭐⭐ unlocks tomorrow<small>Sleep helps memory. Come back tomorrow.</small></button>';
-  else if(cur>4&&!act)act='<button class="sec" disabled>🏆 Fully mastered<small>Memory checks will appear here when due.</small></button>';
+    act+='<button class="'+(act?"sec":"")+'" data-mgo>▶ '+(pend?(mPct(t,cur)?"Continue":"Start")+" "+"★".repeat(cur)+" "+MSTAR[cur].n:"Boss round for ★"+cur)+'<small>'+(pend?pend+" items left · rounds of "+MROUND+", stop any time":"15 mixed items from the whole lecture. Get them all right to earn the star.")+'</small></button>'}
+  else if(cur===4&&mStatus(t,4)==="wait")act+='<button class="sec" disabled>★★★★ unlocks tomorrow<small>Sleep helps memory. Come back tomorrow.</small></button>';
+  else if(cur>4&&!act)act='<button class="sec" disabled>Fully mastered<small>Memory checks will appear here when due.</small></button>';
   el("mact").innerHTML=act;
   if(!keepBox&&!MS)el("mbox").innerHTML='<p style="color:var(--mute);margin:0">'+it.length+' items in this lecture: every term, every fact and every question. Each star goes through all of them again, harder each time. Wrong answers come back a few questions later until they stick.</p>';
 }
 GEO._ms=function(){return MS};GEO._S=function(){return S};
-function masteryInit(){mStop();MS=null;el("v-mastery").classList.remove("insession");el("mtitle").textContent="🏆 Mastery: "+CUR.title;mDraw()}
+function masteryInit(){mStop();MS=null;el("v-mastery").classList.remove("insession");el("mtitle").textContent="Mastery: "+CUR.title;mDraw()}
 el("v-mastery").addEventListener("click",function(e){
   if(e.target.closest("[data-mgo]")){mStart("round");return}
   if(e.target.closest("[data-mcheck]")){mStart("check");return}
   if(e.target.closest("[data-mrefresh]")){mStart("refresh");return}
   if(e.target.closest("[data-mquit]")){mStop();MS=null;el("v-mastery").classList.remove("insession");mDraw();toast("Progress saved. Come back any time.");return}
-  if(e.target.closest("[data-mbreak]")){el("mbox").innerHTML='<p>Good call. Your progress is saved. ☕</p>';return}
+  if(e.target.closest("[data-mbreak]")){el("mbox").innerHTML='<p>Good call. Your progress is saved.</p>';return}
   if(e.target.closest("[data-mnext]")){mNext();return}
   if(!MS)return;var T=MS.T;
   var tf=e.target.closest("[data-tf]");if(tf&&!tf.disabled){mAnswer((tf.getAttribute("data-tf")==="1")===T.truth);return}
@@ -1474,12 +1474,12 @@ document.addEventListener("keydown",function(e){if(el("v-mastery").hidden)return
 /* ---------- focus sprint ---------- */
 var FS={end:0,t:null,brk:false};
 function fsFmt(l){var m=Math.floor(l/60),r=l%60;return m+":"+(r<10?"0":"")+r}
-function fsStart(min,brk){FS.end=Date.now()+min*60000;FS.brk=!!brk;clearInterval(FS.t);FS.t=setInterval(fsTick,1000);el("focuspanel").hidden=true;el("focusstop").hidden=false;fsTick();if(!brk)toast("⏱ "+min+"-minute sprint started. You've got this.",true)}
-function fsStop(){clearInterval(FS.t);FS.t=null;var b=el("focusbtn");b.textContent="⏱ Focus";b.classList.remove("on");el("focusstop").hidden=true}
-function fsTick(){var l=Math.max(0,Math.round((FS.end-Date.now())/1000)),b=el("focusbtn");b.textContent=(FS.brk?"☕ ":"⏱ ")+fsFmt(l);b.classList.add("on");
+function fsStart(min,brk){FS.end=Date.now()+min*60000;FS.brk=!!brk;clearInterval(FS.t);FS.t=setInterval(fsTick,1000);el("focuspanel").hidden=true;el("focusstop").hidden=false;fsTick();if(!brk)toast(""+min+"-minute sprint started. You've got this.",true)}
+function fsStop(){clearInterval(FS.t);FS.t=null;var b=el("focusbtn");b.textContent="Focus";b.classList.remove("on");el("focusstop").hidden=true}
+function fsTick(){var l=Math.max(0,Math.round((FS.end-Date.now())/1000)),b=el("focusbtn");b.textContent=(FS.brk?"":"")+fsFmt(l);b.classList.add("on");
   if(l<=0){var brk=FS.brk;fsStop();
-    if(!brk){xp(25,"focus sprint");confetti();modal("🎉","Sprint done!","Great focus. Take a short break now: stand up, stretch, drink some water. Then come back for another round.",[["☕ 3-minute break",function(){fsStart(3,true)}],["Keep going: 10 more",function(){fsStart(10)}],["Close",null]])}
-    else modal("💪","Break's over","Ready for another short sprint?",[["⏱ 10-minute sprint",function(){fsStart(10)}],["Not now",null]])}}
+    if(!brk){xp(25,"focus sprint");confetti();modal("","Sprint done!","Great focus. Take a short break now: stand up, stretch, drink some water. Then come back for another round.",[["3-minute break",function(){fsStart(3,true)}],["Keep going: 10 more",function(){fsStart(10)}],["Close",null]])}
+    else modal("","Break's over","Ready for another short sprint?",[["10-minute sprint",function(){fsStart(10)}],["Not now",null]])}}
 el("focusbtn").onclick=function(e){e.stopPropagation();el("focuspanel").hidden=!el("focuspanel").hidden};
 el("focuspanel").onclick=function(e){e.stopPropagation();var b=e.target.closest("[data-min]");if(b)fsStart(+b.getAttribute("data-min"))};
 el("focusstop").onclick=function(e){e.stopPropagation();fsStop();el("focuspanel").hidden=true};
@@ -1490,8 +1490,8 @@ var TVIEWS=["start","learn","cards","games","mock","review","sheet","names","voc
 function hasApply(t){return !!(t&&window.GEOApply&&GEOApply.has(t))}
 function tv(t){var a=hasApply(t)?["apply"]:[];return t&&t.mastery?["start"].concat(a,["learn","mastery"],TVIEWS.slice(2)):["start"].concat(a,TVIEWS.slice(1))}
 function tabsFor(t){
-  if(!t)return [["home","🏠 Home"],["exam","🎓 Exam practice"]].concat(window.GEOTick&&GEO.course.tickall?[["tickall","☑️ Tick all"]]:[]).concat([["review",'Review<span class="badge" id="rbadge" hidden>0</span>'],["dict","Dictionary"]]);
-  return [[t.id,"📍 Overview"]].concat(hasApply(t)?[[t.id+"-apply","✏️ Apply"]]:[]).concat([[t.id+"-learn","📖 Learn"]]).concat(t.mastery?[[t.id+"-mastery","🏆 Mastery"]]:[]).concat([[t.id+"-cards","🃏 "+esc(t.cards.tab)],[t.id+"-games","🎮 Games"],[t.id+"-mock","📝 Mock test"],[t.id+"-review",'🔁 Review<span class="badge" id="rbadge" hidden>0</span>'],[t.id+"-sheet","📄 Cheat sheet"],[t.id+"-names","🔤 "+esc(t.names.tab)],[t.id+"-vocab","📚 Vocabulary"]]).concat(t.EXTRA?[[t.id+"-extra","🟡 Extra material"]]:[]);
+  if(!t)return [["home","Home"],["exam","Exam practice"]].concat(window.GEOTick&&GEO.course.tickall?[["tickall","Tick all"]]:[]).concat([["review",'Review<span class="badge" id="rbadge" hidden>0</span>'],["dict","Dictionary"]]);
+  return [[t.id,"Overview"]].concat(hasApply(t)?[[t.id+"-apply","Apply"]]:[]).concat([[t.id+"-learn","Learn"]]).concat(t.mastery?[[t.id+"-mastery","Mastery"]]:[]).concat([[t.id+"-cards",""+esc(t.cards.tab)],[t.id+"-games","Games"],[t.id+"-mock","Mock test"],[t.id+"-review",'Review<span class="badge" id="rbadge" hidden>0</span>'],[t.id+"-sheet","Cheat sheet"],[t.id+"-names",""+esc(t.names.tab)],[t.id+"-vocab","Vocabulary"]]).concat(t.EXTRA?[[t.id+"-extra","Extra material"]]:[]);
 }
 var tabsKey=null;
 function drawTabs(t,sel){

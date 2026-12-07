@@ -80,8 +80,8 @@ A family hub (`study-hub`, `margo-hub`) bundles several subject hubs into one ap
 
 Each family hub only keeps its own settings:
 
-- `hub.json`: `id` (folder name, also the offline-cache name), `name`, `short`, `prefix` (storage keys, e.g. `studyHub`; **never change it**, or people lose their progress and Study Cat), `description`, `tagline`, `school`, `colors`, `firebaseProject`. Optional `tools`: extra pages of the hub itself (not subjects, e.g. study-hub's `memo/` Memorisation page), each `{id, name, icon, href, color, eyebrow, desc, note, only}`. They get a picker tile and a `Subjects ▾` entry. `only` is a list of Firebase uids that see the entry (`[]` = nobody); leave it out to show it to everyone. It only hides the entry: the page still opens for anyone with the link.
-- `subjects.json`: one entry per subject (`id`, `name`, `short`, `icon`, `code`, `sub`, `desc`, `note`, `color`, `key`, `src`, `course`). Optional: `hubDoc` (Firestore doc; `""` means the old `users/{uid}` location, used by Geology), `examKey` (default `exam40`), `catalogStatic` (lectures that are old JS files, not in `course.json`), `extraShell` (extra files for the offline cache).
+- `hub.json`: `id` (folder name, also the offline-cache name), `name`, `short`, `prefix` (storage keys, e.g. `studyHub`; **never change it**, or people lose their progress and Study Cat), `description`, `tagline`, `school`, `colors`, `firebaseProject`. Optional `tools`: extra pages of the hub itself (not subjects, e.g. study-hub's `memo/` Memorisation page), each `{id, name, href, color, eyebrow, desc, note, only}`. They get a picker tile and a `Subjects ▾` entry. `only` is a list of Firebase uids that see the entry (`[]` = nobody); leave it out to show it to everyone. It only hides the entry: the page still opens for anyone with the link.
+- `subjects.json`: one entry per subject (`id`, `name`, `short`, `code`, `sub`, `desc`, `note`, `color`, `key`, `src`, `course`). Optional: `hubDoc` (Firestore doc; `""` means the old `users/{uid}` location, used by Geology), `examKey` (default `exam40`), `catalogStatic` (lectures that are old JS files, not in `course.json`), `extraShell` (extra files for the offline cache).
 
 **Shell change** (looks, picker, switcher, Study Cat, stats, sign-in):
 ```bash
@@ -90,6 +90,8 @@ node ~/Projects/hub-kit/tools/build.js all --check --diff   # preview, writes no
 node ~/Projects/hub-kit/tools/build.js all                 # write into every hub in hubs.json, then sync + validate
 ```
 Check each hub locally, then commit and push each hub (and hub-kit). Placeholders in shell files: `{{HUB_NAME}}`, `{{HUB_SHORT}}`, `{{PREFIX}}`, `{{ID}}`, `{{DESCRIPTION}}`, `{{TAGLINE}}`, `{{SCHOOL}}`, `{{BG_COLOR}}`, `{{THEME_COLOR}}`. Lists between `HUB:BEGIN` / `HUB:END` are filled from `subjects.json` by the hub's `tools/hub.js sync`; leave them empty in the shell.
+
+**Look change** (colours, type, shapes, for every hub): edit `design.css`, then `node tools/design.js`, `node tools/build.js engines`, `node tools/build.js all`, and bump `sw.js` in each subject repo. No emoji in the interface.
 
 **Subject change** (lessons, questions): edit and commit the subject repo (`~/Projects/<id>-hub`), then in the family hub run `node tools/hub.js sync`, commit and push.
 

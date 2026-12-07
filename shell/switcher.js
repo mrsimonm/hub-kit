@@ -34,8 +34,8 @@
       });
     }
     if (!xp && !steps) return fallback;
-    var parts = ["⚡ " + xp + " XP"];
-    if (st > 0) parts.push("🔥 " + st + "d");
+    var parts = ["" + xp + " XP"];
+    if (st > 0) parts.push(st + "d streak");
     if (steps > 0) parts.push(steps + " step" + (steps === 1 ? "" : "s") + " done");
     return parts.join(" · ");
   }
@@ -150,7 +150,7 @@
   btn.setAttribute("aria-expanded", "false");
   btn.setAttribute("aria-controls", "hubsw-menu");
   btn.title = "Switch subject (currently " + curHub.name + ")";
-  btn.innerHTML = '<span aria-hidden="true">' + curHub.icon + '</span><span>Subjects</span><span class="hubsw-dot" id="hubsw-dot" title="Signed in & synced" hidden></span><span class="hubsw-caret" aria-hidden="true">▾</span>';
+  btn.innerHTML = '<span>Subjects</span><span class="hubsw-dot" id="hubsw-dot" title="Signed in & synced" hidden></span><span class="hubsw-caret" aria-hidden="true">▾</span>';
 
   var menu = document.createElement("div");
   menu.className = "hubsw-menu";
@@ -163,11 +163,11 @@
     var info = GEOSync.info();
     if (!info.configured) return "";
     if (!info.user) {
-      return '<div class="hubsw-sync"><div><b>☁️ Cloud sync</b><small>One login for all subjects</small></div><button type="button" class="hubsw-sbtn" data-hub-auth="in">Sign in</button></div>';
+      return '<div class="hubsw-sync"><div><b>Cloud sync</b><small>One login for all subjects</small></div><button type="button" class="hubsw-sbtn" data-hub-auth="in">Sign in</button></div>';
     }
     var st = info.status === "synced" ? "Synced ✓" : (info.status === "saving" || info.status === "syncing") ? "Syncing…" : "Signed in";
     var who = esc(info.user.email || info.user.displayName || "Google account");
-    return '<div class="hubsw-sync"><div style="min-width:0"><b style="display:block;overflow:hidden;text-overflow:ellipsis;white-space:nowrap">☁️ ' + who + '</b><small>' + st + ' · all subjects</small></div><button type="button" class="hubsw-sbtn out" data-hub-auth="out">Sign out</button></div>';
+    return '<div class="hubsw-sync"><div style="min-width:0"><b style="display:block;overflow:hidden;text-overflow:ellipsis;white-space:nowrap">' + who + '</b><small>' + st + ' · all subjects</small></div><button type="button" class="hubsw-sbtn out" data-hub-auth="out">Sign out</button></div>';
   }
 
   function renderMenu() {
@@ -176,7 +176,7 @@
       var active = h.id === curId;
       var href = "../" + h.id + "/";
       html += '<a class="hubsw-item' + (active ? " on" : "") + '" role="menuitem" data-hub-go="' + h.id + '" href="' + href + '" style="--sw-c:' + h.tint + '"' + (active ? ' aria-current="page"' : '') + '>' +
-        '<span class="hubsw-row"><span aria-hidden="true">' + h.icon + '</span><b>' + h.name + '</b>' + (active ? '<span class="hubsw-cur">Current</span>' : '') + '</span>' +
+        '<span class="hubsw-row"><b>' + h.name + '</b>' + (active ? '<span class="hubsw-cur">Current</span>' : '') + '</span>' +
         '<span class="hubsw-sub">' + h.sub + '</span>' +
         '<span class="hubsw-meta">' + esc(readStats(h)) + '</span>' +
         '</a>';
@@ -186,11 +186,11 @@
     (typeof TOOLS !== "undefined" ? TOOLS : []).forEach(function (t) {
       if (t.only && !(me && t.only.indexOf(me.uid) >= 0)) return;
       html += '<a class="hubsw-item" role="menuitem" href="../' + esc(t.href) + '" style="--sw-c:' + t.tint + '">' +
-        '<span class="hubsw-row"><span aria-hidden="true">' + t.icon + '</span><b>' + esc(t.name) + '</b></span>' +
+        '<span class="hubsw-row"><b>' + esc(t.name) + '</b></span>' +
         '<span class="hubsw-sub">' + esc(t.sub) + '</span></a>';
     });
     html += authBlockHtml();
-    html += '<div style="display:grid;grid-template-columns:1fr 1fr;gap:6px"><button type="button" class="hubsw-all" role="menuitem" data-hub-stats="1" style="background:none;cursor:pointer">📊 Statistics</button><a class="hubsw-all" role="menuitem" data-hub-pick="1" href="../?pick=1">🏠 All subjects</a></div>';
+    html += '<div style="display:grid;grid-template-columns:1fr 1fr;gap:6px"><button type="button" class="hubsw-all" role="menuitem" data-hub-stats="1" style="background:none;cursor:pointer">Statistics</button><a class="hubsw-all" role="menuitem" data-hub-pick="1" href="../?pick=1">All subjects</a></div>';
     menu.innerHTML = html;
   }
 

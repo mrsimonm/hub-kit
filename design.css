@@ -1,0 +1,68 @@
+/* Shared look for every hub. Edit here, then: node tools/design.js && node tools/build.js engines && node tools/build.js all
+   Neutral greys, one accent, one typeface, small radii. Colour is kept for meaning (right, wrong, trap, teacher). */
+:root{
+  --bg:#F7F7F5; --card:#FFFFFF; --soft:#EFEFEC; --ink:#1C1C1A; --mute:#62625C; --line:#DFDFDA;
+  --brand:#24527A; --brand-soft:#E8EEF4; --acc:var(--brand); --acc-soft:var(--brand-soft); --acc-ink:#FFFFFF;
+  --font-d:var(--font-b);
+}
+@media (prefers-color-scheme: dark){:root:not([data-theme=light]){
+  --bg:#131313; --card:#1A1A1A; --soft:#242423; --ink:#E9E9E5; --mute:#A2A29B; --line:#30302E;
+  --brand:#93B8DC; --brand-soft:#1D2A36; --acc-ink:#10161C;
+}}
+:root[data-theme=dark]{
+  --bg:#131313; --card:#1A1A1A; --soft:#242423; --ink:#E9E9E5; --mute:#A2A29B; --line:#30302E;
+  --brand:#93B8DC; --brand-soft:#1D2A36; --acc-ink:#10161C;
+}
+/* one accent everywhere, instead of a different colour per lecture */
+html:root body[data-topic][data-topic]{--acc:var(--brand);--acc-soft:var(--brand-soft)}
+
+h1,h2,h3{letter-spacing:-.012em}
+.top-in b,.brand b{font-size:1.05rem}
+
+/* header status: quiet text, not a row of pills */
+.hud{gap:2px}
+.hudchip{background:none;border:0;border-radius:6px;padding:3px 8px;font-weight:400;color:var(--mute)}
+button.hudchip:hover{background:var(--soft);color:var(--ink)}
+.homebtn,.hubsw-btn{border-radius:6px}
+.tab{font-weight:400;border-bottom-width:2px}
+.tab[aria-selected="true"]{font-weight:700}
+
+/* surfaces */
+.card,a.tile,.tile,.out,.chk,.fb,.opt{border-radius:6px}
+.btn,.ghost,.seg,.homebtn{border-radius:6px}
+a.tile,.tile{border-top-width:1px;border-top-color:var(--line)}
+a.tile:hover{border-color:var(--mute);background:var(--card)}
+.card[style*="border-left"],.card[style*="border-color"]{border-left-width:1px!important;border-color:var(--line)!important}
+.chk{border:1px solid var(--line)}
+.box{border-radius:0;border-left-width:2px;background:none;padding:2px 0 2px 14px}
+
+/* labels in sentence case */
+.tile .tn,.box > b:first-child,.chk .qh,th,.pt-kind{text-transform:none;letter-spacing:0;font-size:.82rem}
+.tile .tn{color:var(--mute);font-weight:400}
+.pill,.chip,.badge{border-radius:3px}
+.rail button{border-radius:2px;height:8px;border-width:1px}
+.bar,.bar i{border-radius:2px}
+.bar{height:4px}
+
+/* everything else that was a pill or a soft blob; "html " beats styles injected by scripts */
+html .hudchip,html .hubsw-btn,html .hubsw-cur,html .hubsw-item,html .hubsw-sync,html .hubsw-menu,.vfilter button,.need,.toast,#slidesbtn,
+.flash,.vcard,.mcard,.startbig button,.gamegrid button,.tf button,.tfstate,.match button,.typein input,.search,.mstar,.sdwrap,.sdcard,.glpop,
+.focuspanel,.bitebar,.modal .mbox,html .st-card,html .st-pill,html .pt-card{border-radius:6px}
+.hudchip .lv,.hudchip .lv i,.tile .pb,.mstar .pb,.mtimer,.pips i{border-radius:2px}
+.nexttest,.mcard,html .hubsw-item{border-left-width:1px;border-left-color:var(--line)}
+.toast{font-weight:400}
+html .ftimer-lab,html .hubsw-hd{text-transform:none;letter-spacing:0}
+html .st-kpi,html .st-kpi .kl,html .st-tbl th{text-transform:none;letter-spacing:0;border-radius:6px}
+/* exercise, formula and graph widgets */
+html .ap-chip,html .ap-opt,html .ap-in,html .ap-notes,html .ap-model,html .ap-task,html .ap-fx,html .fx-f,html .fx-q,html .fx-view,html .fx-chip,
+html .om-chip,html .om-grp,html .om-line,html .om-ta,html .mg-svg,html .pt-bar,html .pt-cta,html .pt-opt,html .ftimer-btn{border-radius:6px}
+html .ap-exid,html .fx-g,html .mg-tag,html .pt-kind{text-transform:none;letter-spacing:0}
+/* exam traps and "teacher said" keep their tint so they still stand out */
+.box.trap,.box.teach{padding:8px 14px}
+.box.trap{background:var(--trap-soft)}
+.box.teach{background:var(--teach-soft)}
+/* phone: keep the header status on one line */
+@media (max-width:520px){html .hud{gap:0;width:100%;margin-left:0;justify-content:space-between}html .hud .hudchip{padding:3px 2px;font-size:.74rem}html .hud .lv{display:none}}
+html .dr-task,html .dr-in,html .mg,html .speak{border-radius:6px}
+/* the mouse in the Study Cat's game */
+html .kholes button.up::after{width:70%;height:60%;border:0;border-radius:0;background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 12 10' shape-rendering='crispEdges'%3E%3Cpath fill='%23A9B4BE' d='M2 0h3v3H2zM7 0h3v3H7zM3 2h6v2h1v4H9v1H3V8H2V4h1z'/%3E%3Cpath fill='%23F59FB4' d='M3 1h1v1H3zM8 1h1v1H8zM5 7h2v1H5z'/%3E%3Cpath fill='%232A211E' d='M4 5h1v1H4zM7 5h1v1H7z'/%3E%3C/svg%3E") center/contain no-repeat}

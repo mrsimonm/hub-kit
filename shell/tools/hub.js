@@ -36,7 +36,7 @@ function readSubjects() {
 }
 
 /* Optional hub.json "tools": extra pages of the family hub itself (not subjects), shown as a picker tile
-   and in the Subjects menu. Fields: id, name, icon, href (relative to the hub root), color, eyebrow, desc, note.
+   and in the Subjects menu. Fields: id, name, href (relative to the hub root), color, eyebrow, desc, note.
    "only": list of Firebase uids that see the entry ([] = nobody); leave it out to show it to everyone.
    This only hides the entry; the page itself still opens for anyone who has the link. */
 function readTools() {
@@ -138,7 +138,7 @@ function generateStatsJs(subjects) {
   subjects.forEach((h, idx) => {
     const comma = idx < subjects.length - 1 ? "," : "";
     lines.push(
-      `    { id: ${JSON.stringify(h.id)}, name: ${JSON.stringify(h.name)}, short: ${JSON.stringify(h.short)}, icon: ${JSON.stringify(h.icon)}, code: ${JSON.stringify(h.code)}, color: ${JSON.stringify(h.color)}, key: ${JSON.stringify(h.key)}, examKey: ${JSON.stringify(h.examKey || "exam40")} }${comma}`
+      `    { id: ${JSON.stringify(h.id)}, name: ${JSON.stringify(h.name)}, short: ${JSON.stringify(h.short)}, code: ${JSON.stringify(h.code)}, color: ${JSON.stringify(h.color)}, key: ${JSON.stringify(h.key)}, examKey: ${JSON.stringify(h.examKey || "exam40")} }${comma}`
     );
   });
   lines.push("  ];");
@@ -182,7 +182,6 @@ function generateSwitcherJs(subjects) {
     lines.push("    {");
     lines.push(`      id: ${JSON.stringify(h.id)},`);
     lines.push(`      name: ${JSON.stringify(h.name)},`);
-    lines.push(`      icon: ${JSON.stringify(h.icon)},`);
     lines.push(`      sub: ${JSON.stringify(h.sub)},`);
     lines.push(`      note: ${JSON.stringify(h.note)},`);
     lines.push(`      tint: ${JSON.stringify(h.color)},`);
@@ -192,7 +191,7 @@ function generateSwitcherJs(subjects) {
   });
   lines.push("  ];");
   const tools = readTools().map((t) => {
-    const o = { id: t.id, name: t.name || t.id, icon: t.icon || "", href: t.href, tint: t.color || "var(--acc)", sub: t.eyebrow || t.desc || "" };
+    const o = { id: t.id, name: t.name || t.id, href: t.href, tint: t.color || "var(--acc)", sub: t.eyebrow || t.desc || "" };
     if (Array.isArray(t.only)) o.only = t.only;
     return o;
   });
@@ -220,7 +219,7 @@ function generateIndexHtml(subjects) {
     const desc = h.desc || h.note || "";
     tileLines.push(`    <a class="tile" data-hub-card="${escHtml(h.id)}" href="./${escHtml(h.id)}/" style="--tc:${escHtml(h.color)}">`);
     tileLines.push(`      <span class="tn">${escHtml(tileEyebrow(h))}</span>`);
-    tileLines.push(`      <span class="tt"><span aria-hidden="true">${h.icon}</span>${escHtml(h.name)}</span>`);
+    tileLines.push(`      <span class="tt">${escHtml(h.name)}</span>`);
     tileLines.push(`      <span class="ts">${escHtml(desc)}</span>`);
     tileLines.push(`      <span class="st"><span class="meta">${escHtml(h.note)}</span></span>`);
     tileLines.push(`    </a>`);
@@ -229,7 +228,7 @@ function generateIndexHtml(subjects) {
     const only = Array.isArray(t.only) ? ` data-only="${escHtml(t.only.join(" "))}" hidden` : "";
     tileLines.push(`    <a class="tile" data-tool="${escHtml(t.id)}" href="./${escHtml(t.href)}" style="--tc:${escHtml(t.color || "var(--acc)")}"${only}>`);
     tileLines.push(`      <span class="tn">${escHtml(t.eyebrow || "")}</span>`);
-    tileLines.push(`      <span class="tt"><span aria-hidden="true">${t.icon || ""}</span>${escHtml(t.name || t.id)}</span>`);
+    tileLines.push(`      <span class="tt">${escHtml(t.name || t.id)}</span>`);
     tileLines.push(`      <span class="ts">${escHtml(t.desc || "")}</span>`);
     tileLines.push(`      <span class="st"><span class="meta">${escHtml(t.note || "")}</span></span>`);
     tileLines.push(`    </a>`);
@@ -434,7 +433,6 @@ function discoverSubjectFromRepo(id) {
     id,
     name,
     short,
-    icon: "📘",
     code,
     sub,
     desc: cJson.intro || "Lessons, drills, flashcards, Mastery stars and mock tests.",

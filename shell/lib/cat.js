@@ -367,7 +367,7 @@
   function moodLine() {
     var d = daysOff(), n = esc(C.name);
     if (d < 0) return n + " is new here and curious. Earn XP in any subject and watch them grow.";
-    if (d <= 0) return n + " is purring. You studied today. 💛";
+    if (d <= 0) return n + " is purring. You studied today.";
     if (d < 3) return n + " is sleepy. One quick quiz in any subject wakes them up.";
     return n + " is a bit grumpy after " + d + " days without you. One quiz fixes it.";
   }
@@ -905,12 +905,12 @@
      nothing here ever creates XP. State: C.items.hotel.
      ============================================================ */
   var ROOMS = {
-    lounge: { n: "Study lounge", e: "🛋️", cost: 0 },
-    garden: { n: "Sunny garden", e: "🌳", cost: 400 },
-    library: { n: "Night library", e: "📚", cost: 700 },
-    spa: { n: "Purr spa", e: "🛁", cost: 1100 },
-    space: { n: "Space lab", e: "🚀", cost: 1800 },
-    rooftop: { n: "Sunset rooftop", e: "🌇", cost: 2600 }
+    lounge: { n: "Study lounge", cost: 0 },
+    garden: { n: "Sunny garden", cost: 400 },
+    library: { n: "Night library", cost: 700 },
+    spa: { n: "Purr spa", cost: 1100 },
+    space: { n: "Space lab", cost: 1800 },
+    rooftop: { n: "Sunset rooftop", cost: 2600 }
   };
   var GUESTS = {
     mochi: { n: "Mochi", coat: "cream", likes: "cake", about: "Naps on warm laptops." },
@@ -921,11 +921,11 @@
   };
   var GUEST_COST = [350, 600, 1000, 1600, 2400];
   var TREATS = {
-    kibble: { n: "Kibble", e: "🥣", cost: 5, food: 25, fun: 0, bond: 1 },
-    milk: { n: "Warm milk", e: "🥛", cost: 10, food: 18, fun: 15, bond: 1 },
-    fish: { n: "Fresh fish", e: "🐟", cost: 18, food: 45, fun: 5, bond: 2 },
-    sushi: { n: "Sushi", e: "🍣", cost: 30, food: 50, fun: 20, bond: 4 },
-    cake: { n: "Birthday cake", e: "🍰", cost: 45, food: 60, fun: 30, bond: 6 }
+    kibble: { n: "Kibble", cost: 5, food: 25, fun: 0, bond: 1 },
+    milk: { n: "Warm milk", cost: 10, food: 18, fun: 15, bond: 1 },
+    fish: { n: "Fresh fish", cost: 18, food: 45, fun: 5, bond: 2 },
+    sushi: { n: "Sushi", cost: 30, food: 50, fun: 20, bond: 4 },
+    cake: { n: "Birthday cake", cost: 45, food: 60, fun: 30, bond: 6 }
   };
   var GIFT_GOAL = 30, TOKEN_XP = 60;
 
@@ -992,7 +992,7 @@
     c.food = clamp(c.food + t.food, 0, 100); c.fun = clamp(c.fun + t.fun, 0, 100); c.bond += t.bond * (loves ? 2 : 1);
     h.fed += 1;
     touch(); render(); hearts();
-    say(loves ? t.e + " Their FAVOURITE! Double love 💞" : t.e + " " + catName(id) + " munches happily.");
+    say(loves ? "Their favourite! Double love." : catName(id) + " munches happily.");
   }
   function petCat() {
     var h = H(), c = h.cats[h.sel], td = todayStr();
@@ -1002,7 +1002,7 @@
   function buyRoom(id) {
     var h = H(), r = ROOMS[id];
     if (!r || h.rooms[id] || !spend(r.cost)) return;
-    h.rooms[id] = 1; touch(); render(); showToast(r.e + " " + r.n + " is open! Now invite someone to live there."); showConfetti();
+    h.rooms[id] = 1; touch(); render(); showToast(r.n + " is open! Now invite someone to live there."); showConfetti();
   }
   function freeRoom() {
     var h = H(), taken = {};
@@ -1013,7 +1013,7 @@
     var h = H(), room = freeRoom(), cost = GUEST_COST[catIds().length - 1];
     if (!GUESTS[id] || h.cats[id] || !room || !spend(cost)) return;
     h.cats[id] = newCat(room, xpNow()); h.sel = id; tab = "room";
-    touch(); render(); showToast("🎉 " + GUESTS[id].n + " moved into the " + ROOMS[room].n + "!"); showConfetti();
+    touch(); render(); showToast("" + GUESTS[id].n + " moved into the " + ROOMS[room].n + "!"); showConfetti();
   }
   function moveCat(room) {
     var h = H(), me = h.cats[h.sel];
@@ -1032,11 +1032,11 @@
     if (n % 5 === 0 && locked.length) {
       var it = locked[Math.floor(Math.random() * locked.length)];
       C.items[it.id] = 1;
-      msg = "🌟 Golden box! You got the " + it.n + " for free.";
+      msg = "Golden box! You got the " + it.n + " for free.";
     } else {
       var keys = Object.keys(TREATS), k = keys[Math.floor(Math.random() * keys.length)], q = k === "cake" ? 1 : 2;
       h.treats[k] = (+h.treats[k] || 0) + q;
-      msg = "🎁 You got " + q + " × " + TREATS[k].n + " " + TREATS[k].e;
+      msg = "You got " + q + " × " + TREATS[k].n;
     }
     h.gift = { d: todayStr(), n: n };
     touch(); render(); showToast(msg); showConfetti();
@@ -1057,9 +1057,9 @@
     if (!game) return;
     var next = Math.floor(Math.random() * 8); if (next >= game.at) next += 1;
     game.at = next;
-    Array.prototype.forEach.call(document.querySelectorAll("[data-hole]"), function (b) { b.textContent = +b.getAttribute("data-hole") === game.at ? "🐭" : ""; });
+    Array.prototype.forEach.call(document.querySelectorAll("[data-hole]"), function (b) { b.classList.toggle("up", +b.getAttribute("data-hole") === game.at); });
   }
-  function gameHud() { var e = $("catgame"); if (e) e.textContent = "⏱ " + game.left + " s · 🐭 " + game.score; }
+  function gameHud() { var e = $("catgame"); if (e) e.textContent = game.left + " s · caught " + game.score; }
   function hit(i) { if (!game || i !== game.at) return; game.score += 1; gameHud(); hop(); }
   function endGame() {
     var score = game.score, h = H(), c = h.cats[h.sel];
@@ -1067,7 +1067,7 @@
     settle(c); c.fun = clamp(c.fun + score * 5, 0, 100); c.bond += Math.floor(score / 3);
     var best = score > h.best; if (best) h.best = score;
     touch(); render();
-    showToast("🐭 " + score + " caught" + (best ? " · new record!" : "") + " " + catName(h.sel) + " had a blast.");
+    showToast("" + score + " caught" + (best ? " · new record!" : "") + " " + catName(h.sel) + " had a blast.");
     if (best) showConfetti();
   }
 
@@ -1075,9 +1075,9 @@
     var h = H(), cats = catIds().length, rooms = Object.keys(h.rooms).length;
     var love = Math.max.apply(null, catIds().map(function (id) { return bondLv(h.cats[id]); }));
     return [
-      ["🐣", "First guest", cats >= 2], ["🏨", "Full hotel (" + MAX_CATS() + " cats)", cats >= MAX_CATS()], ["🔑", "3 rooms open", rooms >= 3],
-      ["👨‍🍳", "Chef: 25 meals", h.fed >= 25], ["💞", "Best friends: bond 5", love >= 5], ["🐭", "Mouse hunter: 15", h.best >= 15],
-      ["🪑", "Decorator: 10 things", ownedCount("room") >= 10], ["👒", "Fashionista: 5 outfits", ownedCount("wear") >= 5], ["🔥", "5 gifts in a row", h.gift.n >= 5]
+      ["", "First guest", cats >= 2], ["", "Full hotel (" + MAX_CATS() + " cats)", cats >= MAX_CATS()], ["", "3 rooms open", rooms >= 3],
+      ["", "Chef: 25 meals", h.fed >= 25], ["", "Best friends: bond 5", love >= 5], ["", "Mouse hunter: 15", h.best >= 15],
+      ["", "Decorator: 10 things", ownedCount("room") >= 10], ["", "Fashionista: 5 outfits", ownedCount("wear") >= 5], ["", "5 gifts in a row", h.gift.n >= 5]
     ];
   }
 
@@ -1147,30 +1147,30 @@
     var tag = id === "main" ? STAGES[stageIdx()].name : ["Kitten", "Young cat", "House cat", "Chonky legend"][guestStage(c)];
     out += '<div class="cat-namerow"><button class="cat-name" data-a="rename" aria-label="Rename this cat">' + esc(catName(id)) + ' <span aria-hidden="true">✎</span></button><span class="pxtag">' + tag + '</span><span class="pxtag">♥ bond ' + bondLv(c) + '</span></div>';
     out += '<p class="cat-mood" id="catsay" aria-live="polite">' + (id === "main" ? moodLine() : esc(GUESTS[id].about)) + '</p>';
-    out += meter("🍽 Food", need(c, "food")) + meter("🎈 Fun", need(c, "fun"));
-    out += giftReady() ? '<button class="btn kgift" data-a="gift">🎁 Your daily gift is ready. Open it!</button>'
-      : '<p class="cat-sub">' + (h.gift.d === todayStr() ? "🎁 Gift opened today. Streak: " + h.gift.n + " (every 5th is golden)." : "🎁 Daily gift: study " + Math.max(0, GIFT_GOAL - dayXP()) + " more XP today to unlock it.") + '</p>';
+    out += meter("Food", need(c, "food")) + meter("Fun", need(c, "fun"));
+    out += giftReady() ? '<button class="btn kgift" data-a="gift">Your daily gift is ready. Open it!</button>'
+      : '<p class="cat-sub">' + (h.gift.d === todayStr() ? "Gift opened today. Streak: " + h.gift.n + " (every 5th is golden)." : "Daily gift: study " + Math.max(0, GIFT_GOAL - dayXP()) + " more XP today to unlock it.") + '</p>';
     out += '<h3 class="cat-h3">Feed ' + esc(catName(id)) + '</h3><div class="ktreats">' + Object.keys(TREATS).map(function (k) {
       var t = TREATS[k], free = +h.treats[k] || 0, can = free > 0 || bal() >= t.cost;
-      return '<button data-feed="' + k + '"' + (can ? "" : " disabled") + '><span>' + t.e + '</span>' + t.n + '<small>' + (free > 0 ? "free × " + free : t.cost + " XP") + '</small></button>';
+      return '<button data-feed="' + k + '"' + (can ? "" : " disabled") + '>' + t.n + '<small>' + (free > 0 ? "free × " + free : t.cost + " XP") + '</small></button>';
     }).join("") + '</div>';
     if (id !== "main") out += '<p class="cat-sub">Each guest has a favourite treat. Find it for double love. Guests grow as you keep studying.</p>';
     else {
       var si = stageIdx(), x = xpNow();
       if (si < STAGES.length - 1) { var nx = STAGES[si + 1], a = cumXP(STAGES[si].lv), b = cumXP(nx.lv); out += bar((x - a) / (b - a)) + '<p class="cat-sub">' + Math.max(0, b - x) + ' XP until ' + esc(C.name) + ' grows into a <b>' + nx.name + '</b>.</p>'; }
     }
-    return out + '<div class="row"><button class="btn" data-a="pet">Pet 🐾</button><button class="btn sec" data-tab="play">🐭 Play · ' + tokens() + '</button></div>';
+    return out + '<div class="row"><button class="btn" data-a="pet">Pet</button><button class="btn sec" data-tab="play">Play · ' + tokens() + '</button></div>';
   }
   function rHotel() {
     var h = H(), s = stars(), ids = catIds(), byRoom = {}, open = freeRoom();
     ids.forEach(function (id) { byRoom[h.cats[id].room] = id; });
-    var out = '<div class="card kbal"><b>🏨 ' + "★★★★★".slice(0, s.n) + "☆☆☆☆☆".slice(0, 5 - s.n) + '</b><small>' + ids.length + ' of ' + MAX_CATS() + ' cats · ' + Object.keys(h.rooms).length + ' of ' + Object.keys(ROOMS).length + ' rooms · happiness ' + happiness() + '% · ⚡ ' + bal() + ' XP to spend</small></div>';
+    var out = '<div class="card kbal"><b>' + "★★★★★".slice(0, s.n) + "☆☆☆☆☆".slice(0, 5 - s.n) + '</b><small>' + ids.length + ' of ' + MAX_CATS() + ' cats · ' + Object.keys(h.rooms).length + ' of ' + Object.keys(ROOMS).length + ' rooms · happiness ' + happiness() + '% · ' + bal() + ' XP to spend</small></div>';
     out += '<div class="khotel">' + Object.keys(ROOMS).map(function (r) {
       var def = ROOMS[r], id = byRoom[r];
-      if (!h.rooms[r]) return '<div class="card kroom locked"><div class="kpic">' + emptyRoom(r) + '</div><b>' + def.e + ' ' + def.n + '</b>' + priceBtn('data-room="' + r + '"', "Open", def.cost) + '</div>';
-      if (!id) return '<div class="card kroom"><div class="kpic">' + emptyRoom(r) + '</div><b>' + def.e + ' ' + def.n + '</b><button class="btn sec" data-move="' + r + '">Move ' + esc(catName(h.sel)) + ' here</button></div>';
+      if (!h.rooms[r]) return '<div class="card kroom locked"><div class="kpic">' + emptyRoom(r) + '</div><b>' + def.n + '</b>' + priceBtn('data-room="' + r + '"', "Open", def.cost) + '</div>';
+      if (!id) return '<div class="card kroom"><div class="kpic">' + emptyRoom(r) + '</div><b>' + def.n + '</b><button class="btn sec" data-move="' + r + '">Move ' + esc(catName(h.sel)) + ' here</button></div>';
       var c = h.cats[id], low = (need(c, "food") + need(c, "fun")) / 2 < 40;
-      return '<button class="card kroom" data-sel="' + id + '" data-open="room"><div class="kpic">' + sceneFor(id) + '</div><b>' + def.e + ' ' + def.n + '</b><small>' + esc(catName(id)) + (low ? " · needs care 🥺" : " · bond " + bondLv(c)) + '</small></button>';
+      return '<button class="card kroom" data-sel="' + id + '" data-open="room"><div class="kpic">' + sceneFor(id) + '</div><b>' + def.n + '</b><small>' + esc(catName(id)) + (low ? " · needs care" : " · bond " + bondLv(c)) + '</small></button>';
     }).join("") + '</div>';
     var waiting = Object.keys(GUESTS).filter(function (g) { return !h.cats[g]; });
     if (waiting.length) {
@@ -1185,13 +1185,13 @@
     var h = H(), out;
     if (game) {
       var holes = ""; for (var i = 0; i < 9; i++) holes += '<button data-hole="' + i + '" aria-label="Hole ' + (i + 1) + '"></button>';
-      return '<h3 class="cat-h3">Catch the mouse!</h3><p class="kscore" id="catgame">⏱ ' + game.left + ' s · 🐭 ' + game.score + '</p><div class="kholes">' + holes + '</div>';
+      return '<h3 class="cat-h3">Catch the mouse!</h3><p class="kscore" id="catgame">' + game.left + ' s · caught ' + game.score + '</p><div class="kholes">' + holes + '</div>';
     }
     var next = TOKEN_XP - ((xpNow() - h.x0) % TOKEN_XP + TOKEN_XP) % TOKEN_XP;
-    out = '<div class="card kbal"><b>🐭 Catch the mouse</b><small>20 seconds. Tap the mouse as often as you can; ' + esc(catName(h.sel)) + ' loves it. Record: ' + h.best + '.</small></div>';
-    out += '<p class="cat-sub">🎟️ ' + tokens() + ' play ' + (tokens() === 1 ? "token" : "tokens") + '. Study ' + next + ' more XP for the next one.</p>';
+    out = '<div class="card kbal"><b>Catch the mouse</b><small>20 seconds. Tap the mouse as often as you can; ' + esc(catName(h.sel)) + ' loves it. Record: ' + h.best + '.</small></div>';
+    out += '<p class="cat-sub">' + tokens() + ' play ' + (tokens() === 1 ? "token" : "tokens") + '. Study ' + next + ' more XP for the next one.</p>';
     out += '<button class="btn kgift" data-a="play"' + (tokens() < 1 ? " disabled" : "") + '>' + (tokens() < 1 ? "Study to earn a token" : "▶ Play (1 token)") + '</button>';
-    out += '<h3 class="cat-h3">Badges</h3><div class="kbadges">' + badges().map(function (b) { return '<div class="card' + (b[2] ? " got" : "") + '"><span>' + (b[2] ? b[0] : "🔒") + '</span>' + b[1] + '</div>'; }).join("") + '</div>';
+    out += '<h3 class="cat-h3">Badges</h3><div class="kbadges">' + badges().map(function (b) { return '<div class="card' + (b[2] ? " got" : "") + '"><span>' + (b[2] ? "★" : "☆") + '</span>' + b[1] + '</div>'; }).join("") + '</div>';
     return out;
   }
 
@@ -1203,14 +1203,14 @@
     ".ktreats{display:grid;grid-template-columns:repeat(auto-fit,minmax(84px,1fr));gap:8px;margin:0 0 10px}.ktreats button{border:2px solid var(--line);background:var(--card);color:var(--ink);padding:8px 4px;display:flex;flex-direction:column;align-items:center;gap:2px;font-size:.78rem;font-weight:700;cursor:pointer}.ktreats button:disabled{opacity:.4;cursor:default}.ktreats span{font-size:1.5rem}.ktreats small{color:var(--mute)}",
     ".khotel{display:grid;grid-template-columns:repeat(2,1fr);gap:10px;margin:8px 0}.kroom{display:flex;flex-direction:column;gap:6px;padding:8px;margin:0;text-align:center;color:var(--ink);font:inherit;cursor:pointer}.kroom b{font-size:.86rem}.kroom small{color:var(--mute)}.kroom .btn{width:100%;padding:8px 4px;font-size:.82rem;margin-top:auto}.kroom.locked .kpic{filter:grayscale(1) brightness(.6)}.kpic svg{display:block;width:100%;height:auto}",
     ".shopc small{color:var(--mute);font-size:.76rem}",
-    ".kscore{text-align:center;font:700 1.3rem var(--font-m)}.kholes{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}.kholes button{aspect-ratio:1;border:3px solid var(--k-eye);background:var(--k-floor);font-size:2.4rem;cursor:pointer;touch-action:manipulation}",
+    ".kscore{text-align:center;font:700 1.3rem var(--font-m)}.kholes{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}.kholes button.up::after{content:\"\";display:block;width:52%;height:34%;margin:auto;background:var(--k-gr);border:3px solid var(--k-eye);border-radius:60% 60% 30% 30%}.kholes button{aspect-ratio:1;border:3px solid var(--k-eye);background:var(--k-floor);font-size:2.4rem;cursor:pointer;touch-action:manipulation}",
     ".kbadges{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}.kbadges .card{margin:0;padding:10px 4px;text-align:center;font-size:.74rem;opacity:.55}.kbadges .card.got{opacity:1;border-color:var(--ok)}.kbadges span{display:block;font-size:1.6rem}",
     "@media (prefers-reduced-motion: reduce){.kgift{animation:none!important}}"
   ].join("");
   function hotelSetup() {
     var s = document.createElement("style"); s.textContent = HOTEL_CSS; document.head.appendChild(s);
     var nav = $("catnav");
-    if (nav) nav.innerHTML = '<button data-tab="room"><span>🐱</span>Cat</button><button data-tab="hotel"><span>🏨</span>Hotel</button><button data-tab="play"><span>🐭</span>Play</button><button data-tab="shop"><span>🛍️</span>Shop</button>';
+    if (nav) nav.innerHTML = '<button data-tab="room">Cat</button><button data-tab="hotel">Hotel</button><button data-tab="play">Play</button><button data-tab="shop">Shop</button>';
   }
   function hotelClick(t) {
     if (t.hasAttribute("data-sel")) { H().sel = t.getAttribute("data-sel"); if (t.getAttribute("data-open")) tab = "room"; touch(); render(); return true; }
@@ -1245,13 +1245,13 @@
   function cheapestNew() { var b = null; ITEMS.forEach(function (it) { if (!C.items[it.id] && (!b || it.cost < b.cost)) b = it; }); return b; }
   function onXP(n) {
     var msgs = [], before = bal() - n, L = level(), st = stageIdx(), td = todayStr();
-    if (C.stg >= 0 && st > C.stg) msgs.push(C.name + " grew into a " + STAGES[st].name + "! 🎉");
-    else if (C.lv >= 0 && L > C.lv) msgs.push("Study Cat Lv " + (L + 1) + "! Meow! 🎉");
+    if (C.stg >= 0 && st > C.stg) msgs.push(C.name + " grew into a " + STAGES[st].name + "!");
+    else if (C.lv >= 0 && L > C.lv) msgs.push("Study Cat Lv " + (L + 1) + "! Meow!");
     C.lv = L; C.stg = st;
-    if (dayXP() >= GOAL && C.goalD !== td) { C.goalD = td; msgs.push("Daily goal done! 🎯"); }
-    if (dayXP() >= GIFT_GOAL && dayXP() - n < GIFT_GOAL && H().gift.d !== td) msgs.push("Your daily gift is ready 🎁");
+    if (dayXP() >= GOAL && C.goalD !== td) { C.goalD = td; msgs.push("Daily goal done!"); }
+    if (dayXP() >= GIFT_GOAL && dayXP() - n < GIFT_GOAL && H().gift.d !== td) msgs.push("Your daily gift is ready");
     var nx = cheapestNew();
-    if (nx && before < nx.cost && bal() >= nx.cost) msgs.push("You can buy the " + nx.n + " now 🛍️");
+    if (nx && before < nx.cost && bal() >= nx.cost) msgs.push("You can buy the " + nx.n + " now");
     save(); chip(); if (open) render();
     if (msgs.length) setTimeout(function () { pop(msgs.slice(0, 2).join(" · ")); }, 900);
   }
@@ -1262,7 +1262,7 @@
     var b = $("catbtn");
     if (!b) return;
     b.hidden = false;
-    b.textContent = "🐱 " + bal();
+    b.textContent = "Cat " + bal();
     b.title = C.name + " the Study Cat · " + bal() + " XP to spend across all subjects. Tap to visit.";
   }
   function bar(p) { return '<div class="pxbar"><i style="width:' + Math.max(0, Math.min(100, Math.round(p * 100))) + '%"></i></div>'; }
@@ -1272,7 +1272,7 @@
     return '<button class="btn' + (can ? '' : ' sec') + '" data-buy="' + id + '"' + (can ? '' : ' disabled') + '>' + (can ? "Buy · " + cost + " XP" : "Need " + (cost - bal()) + " more XP") + '</button>';
   }
   function rShop() {
-    var h = '<div class="card kbal"><b>⚡ ' + bal() + ' XP to spend</b><small>Earned across ' + XP_ACROSS + ' (' + xpNow() + ' total XP). Spending never lowers your level.</small></div><h3 class="cat-h3">For the room</h3><div class="shopgrid">';
+    var h = '<div class="card kbal"><b>' + bal() + ' XP to spend</b><small>Earned across ' + XP_ACROSS + ' (' + xpNow() + ' total XP). Spending never lowers your level.</small></div><h3 class="cat-h3">For the room</h3><div class="shopgrid">';
     ITEMS.forEach(function (it) {
       if (it.kind !== "room") return;
       var own = !!C.items[it.id];
@@ -1295,7 +1295,7 @@
     if (!open) return;
     $("catbody").innerHTML = tab === "shop" ? rShop() : tab === "hotel" ? rHotel() : tab === "play" ? rPlay() : rHome();
     if (game) hop();
-    $("catbal").textContent = "⚡ " + bal();
+    $("catbal").textContent = bal() + " XP";
     Array.prototype.forEach.call(document.querySelectorAll("#catnav [data-tab]"), function (b) { b.setAttribute("aria-current", b.getAttribute("data-tab") === tab ? "page" : "false"); });
     chip();
   }
@@ -1315,7 +1315,7 @@
     if (coat) C.coat = k; else if (it.kind === "wear") wornOf(H().sel)[it.slot] = id;
     if (isObj(C.items.hotel)) C.items.hotel.t = Date.now();
     save(); render();
-    showToast("New for " + C.name + ": " + it.n + " 🎁");
+    showToast("New for " + C.name + ": " + it.n + "");
     showConfetti();
   }
   function openApp(t) {

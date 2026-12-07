@@ -92,7 +92,7 @@
   function moodLine() {
     var d = daysOff(), n = esc(C.name);
     if (d < 0) return n + " is new here and curious. Earn some XP and watch them grow.";
-    if (d <= 0) return n + " is purring. You studied today. 💛";
+    if (d <= 0) return n + " is purring. You studied today.";
     if (d < 3) return n + " is sleepy. One quick quiz will wake them up.";
     return n + " is a bit grumpy after " + d + " days without you. One quiz fixes it.";
   }
@@ -439,28 +439,28 @@
   function cheapestNew() { var b = null; ITEMS.forEach(function (it) { if (!C.items[it.id] && (!b || it.cost < b.cost)) b = it; }); return b; }
   function onXP(n) {
     var msgs = [], before = bal() - n, L = level(), st = stageIdx();
-    if (C.stg >= 0 && st > C.stg) msgs.push(C.name + " grew into a " + STAGES[st].name + "! 🎉");
-    else if (C.lv >= 0 && L > C.lv) msgs.push("Level " + (L + 1) + "! Meow! 🎉");
+    if (C.stg >= 0 && st > C.stg) msgs.push(C.name + " grew into a " + STAGES[st].name + "!");
+    else if (C.lv >= 0 && L > C.lv) msgs.push("Level " + (L + 1) + "! Meow!");
     C.lv = L; C.stg = st;
-    if (dayXP() >= G.GOAL && C.goalD !== G.today()) { C.goalD = G.today(); msgs.push("Daily goal done! 🎯"); }
+    if (dayXP() >= G.GOAL && C.goalD !== G.today()) { C.goalD = G.today(); msgs.push("Daily goal done!"); }
     var nx = cheapestNew();
-    if (nx && before < nx.cost && bal() >= nx.cost) msgs.push("You can buy the " + nx.n + " now 🛍️");
+    if (nx && before < nx.cost && bal() >= nx.cost) msgs.push("You can buy the " + nx.n + " now");
     save(); chip(); if (open) render();
     if (msgs.length) setTimeout(function () { pop(msgs.slice(0, 2).join(" · ")); }, 900);
   }
 
   /* ---------- the app: Room and Shop ---------- */
   var tab = "room", lastFocus = null;
-  function chip() { var b = $("catbtn"); if (!b) return; b.hidden = false; b.textContent = "🐱 " + bal(); b.title = C.name + " the cat. " + bal() + " XP to spend. Tap to visit."; }
+  function chip() { var b = $("catbtn"); if (!b) return; b.hidden = false; b.textContent = "Cat " + bal(); b.title = C.name + " the cat. " + bal() + " XP to spend. Tap to visit."; }
   function bar(p) { return '<div class="pxbar"><i style="width:' + Math.max(0, Math.min(100, Math.round(p * 100))) + '%"></i></div>'; }
   function rRoom() {
     var si = stageIdx(), x = xpNow(), prog;
     if (si < STAGES.length - 1) { var nx = STAGES[si + 1], a = cumXP(STAGES[si].lv), b = cumXP(nx.lv); prog = bar((x - a) / (b - a)) + '<p class="cat-sub">' + Math.max(0, b - x) + ' XP until ' + esc(C.name) + ' grows into a <b>' + nx.name + '</b>.</p>'; }
-    else prog = '<p class="cat-sub">Fully grown. A true chonky legend. ✨</p>';
+    else prog = '<p class="cat-sub">Fully grown. A true chonky legend.</p>';
     return '<div class="cat-scene" id="catscene" title="Pet ' + esc(C.name) + '">' + roomSVG() + '</div>'
       + '<div class="cat-namerow"><button class="cat-name" data-a="rename" aria-label="Rename your cat">' + esc(C.name) + ' <span aria-hidden="true">✎</span></button><span class="pxtag">' + STAGES[si].name + '</span></div>'
       + '<p class="cat-mood" id="catsay" aria-live="polite">' + moodLine() + '</p>' + prog
-      + '<div class="row"><button class="btn" data-tab="shop">🛍️ Shop · ' + bal() + ' XP</button><button class="btn sec" data-a="pet">Pet 🐾</button></div>';
+      + '<div class="row"><button class="btn" data-tab="shop">Shop · ' + bal() + ' XP</button><button class="btn sec" data-a="pet">Pet</button></div>';
   }
   function card(th, name, btn, own) { return '<div class="card shopc' + (own ? ' own' : '') + '"><div class="kthumb">' + th + '</div><b>' + esc(name) + '</b>' + btn + '</div>'; }
   function buyBtn(id, cost) {
@@ -468,7 +468,7 @@
     return '<button class="btn' + (can ? '' : ' sec') + '" data-buy="' + id + '"' + (can ? '' : ' disabled') + '>' + (can ? "Buy · " + cost + " XP" : "Need " + (cost - bal()) + " more XP") + '</button>';
   }
   function rShop() {
-    var h = '<div class="card kbal"><b>⚡ ' + bal() + ' XP to spend</b><small>Spending never lowers your level. Study to earn more.</small></div><h3 class="cat-h3">For the room</h3><div class="shopgrid">';
+    var h = '<div class="card kbal"><b>' + bal() + ' XP to spend</b><small>Spending never lowers your level. Study to earn more.</small></div><h3 class="cat-h3">For the room</h3><div class="shopgrid">';
     ITEMS.forEach(function (it) {
       if (it.kind !== "room") return;
       var own = !!C.items[it.id];
@@ -490,7 +490,7 @@
   function render() {
     if (!open) return;
     $("catbody").innerHTML = tab === "shop" ? rShop() : rRoom();
-    $("catbal").textContent = "⚡ " + bal();
+    $("catbal").textContent = bal() + " XP";
     Array.prototype.forEach.call(document.querySelectorAll("#catnav [data-tab]"), function (b) { b.setAttribute("aria-current", b.getAttribute("data-tab") === tab ? "page" : "false"); });
     chip();
   }
@@ -510,7 +510,7 @@
     C.spent += it.cost; C.items[id] = 1;
     if (coat) C.coat = k; else if (it.kind === "wear") C.worn[it.slot] = id;
     save(); render();
-    if (G.toast) G.toast("New for " + C.name + ": " + it.n + " 🎁");
+    if (G.toast) G.toast("New for " + C.name + ": " + it.n + "");
     if (G.confetti) G.confetti();
   }
   function openApp(t) {
