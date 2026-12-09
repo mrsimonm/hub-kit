@@ -1254,6 +1254,44 @@ function hcRead(typed,want){
   if(/\d/.test(want))return 0;
   return variants(want).map(mNorm).concat([mNorm(want)]).some(function(x){return x.length>3&&lev(a,x)<=Math.max(2,Math.floor(x.length/4))})?1:0;
 }
+/* Settings: one list of switches for every hub. Saved on this device under one shared key, so a switch counts in all hubs.
+   To add a setting: add an entry to SETTINGS and read it with setGet("id"). */
+var SETTINGS=[
+  {id:"spellRepeat",label:"Repeat the word after a spelling slip",desc:"When you make a spelling mistake you must type the word correctly 5 times in a row before you can go on. Switch it off to see the right spelling and carry on straight away.",def:true}
+];
+var SET_KEY="hubKit.settings.v1";
+function setAll(){try{var p=JSON.parse(localStorage.getItem(SET_KEY));return p&&typeof p==="object"&&!Array.isArray(p)?p:{}}catch(e){return {}}}
+function setGet(id){var v=setAll()[id];if(typeof v==="boolean")return v;for(var i=0;i<SETTINGS.length;i++)if(SETTINGS[i].id===id)return SETTINGS[i].def;return false}
+function setPut(id,v){var a=setAll();a[id]=!!v;try{localStorage.setItem(SET_KEY,JSON.stringify(a))}catch(e){}}
+function spellOn(){return setGet("spellRepeat")}
+window.hubSettings={get:setGet,set:setPut};
+function openSettings(opener){
+  if(el("setov"))return;
+  if(!el("setcss")){var s=document.createElement("style");s.id="setcss";
+    s.textContent=".setov{position:fixed;inset:0;z-index:70;background:rgba(0,0,0,.5);display:flex;padding:16px;overflow:auto}.setbox{margin:auto;width:100%;max-width:480px;background:var(--card,#fff);color:var(--ink,#111);border:1px solid var(--line,#ccc);border-radius:14px;padding:18px}.setbox h2{margin:0 0 10px}.set-row{display:flex;gap:12px;align-items:flex-start;padding:12px 0;border-top:1px solid var(--line,#ccc);cursor:pointer}.set-row input{width:22px;height:22px;margin:2px 0 0;flex:none;accent-color:var(--acc,#2F5D73)}.set-row b{display:block}.set-row small{display:block;color:var(--mute,#666);font-size:.88rem;margin-top:3px}.set-end{display:flex;justify-content:flex-end;margin-top:8px}";
+    document.head.appendChild(s)}
+  var ov=document.createElement("div");ov.className="setov";ov.id="setov";
+  ov.innerHTML='<div class="setbox" role="dialog" aria-modal="true" aria-labelledby="settitle"><h2 id="settitle">Settings</h2>'+SETTINGS.map(function(x){return '<label class="set-row"><input type="checkbox" data-set="'+esc(x.id)+'"'+(setGet(x.id)?" checked":"")+'><span><b>'+esc(x.label)+'</b><small>'+esc(x.desc)+'</small></span></label>'}).join("")+'<div class="set-end"><button type="button" class="btn" data-setdone>Done</button></div></div>';
+  var box=ov.firstChild;
+  function close(){document.removeEventListener("keydown",keys,true);ov.remove();if(opener&&opener.focus)opener.focus()}
+  function keys(e){
+    if(e.key==="Escape"){e.preventDefault();e.stopPropagation();close();return}
+    if(e.key==="Tab"){var f=[].slice.call(box.querySelectorAll("input,button")),i=f.indexOf(document.activeElement);
+      if(i<0||(e.shiftKey&&i===0)||(!e.shiftKey&&i===f.length-1)){e.preventDefault();f[e.shiftKey?f.length-1:0].focus()}}
+    if(box.contains(e.target))e.stopPropagation();
+  }
+  box.onchange=function(e){var t=e.target;if(t&&t.getAttribute&&t.getAttribute("data-set"))setPut(t.getAttribute("data-set"),t.checked)};
+  box.querySelector("[data-setdone]").onclick=close;
+  ov.onclick=function(e){if(e.target===ov)close()};
+  document.body.appendChild(ov);document.addEventListener("keydown",keys,true);
+  box.querySelector("input").focus();
+}
+(function(){
+  var hud=document.querySelector(".hud");if(!hud||el("setbtn"))return;
+  var b=document.createElement("button");b.type="button";b.className="hudchip";b.id="setbtn";b.textContent="Settings";b.title="Settings";b.setAttribute("aria-haspopup","dialog");
+  hud.insertBefore(b,el("themebtn")||hud.firstChild);
+  b.onclick=function(e){e.stopPropagation();openSettings(b)};
+})();
 /* Spelling lock: when a typo is let through, the word must be typed correctly 5 times in a row.
    It is readable until the first correct try, then blurred; a mistake goes back to 0 and shows it again. */
 var SPELL_N=5,SPELL=null;
@@ -1261,7 +1299,7 @@ function spellPlain(s){return String(s).replace(/[₀-₉]/g,function(d){return 
 function spellOk(typed,word){return mTypedOk(spellPlain(typed),spellPlain(word))===2}
 function spellStep(n,ok){return ok?n+1:0}
 function spellLock(word,done){
-  if(SPELL||!mNorm(spellPlain(word))){if(done)done();return}
+  if(SPELL||!spellOn()||!mNorm(spellPlain(word))){if(done)done();return}
   if(!el("spellcss")){var s=document.createElement("style");s.id="spellcss";
     s.textContent=".spell{position:fixed;inset:0;z-index:60;background:var(--card,#fff);color:var(--ink,#111);display:flex;padding:16px;overflow:auto}.spell-in{margin:auto;width:100%;max-width:520px;text-align:center}.spell-word{font-size:2rem;font-weight:800;margin:16px 0;overflow-wrap:anywhere;user-select:none;-webkit-user-select:none}.spell-word.blur{filter:blur(9px)}.spell-n{font-weight:700;min-height:1.5em}.spell-row{display:flex;gap:8px}.spell-row input{flex:1;min-width:0;font:inherit;font-size:16px;padding:10px;border:2px solid var(--mute,#666);border-radius:10px;background:var(--card,#fff);color:inherit}";
     document.head.appendChild(s)}
@@ -1332,7 +1370,7 @@ function mAnswer(ok,note,typo){
     xp(MS.combo>=5?5:3);fx($(".qtext",box),"pop");
     fb.hidden=false;fb.className="fb good";fb.innerHTML="<b>✓ "+(typo?"Yes! Spelled: "+esc(T.right):"Correct!")+"</b>"+(T.type==="tf"&&!T.truth||typo?" "+T.fb:"");
     var go=function(){if(MS&&el("mbox").contains(fb))mNext()};
-    if(typo)spellLock(T.ans,go);else setTimeout(go,T.type==="tf"&&!T.truth?1600:650);
+    if(typo&&spellOn())spellLock(T.ans,go);else setTimeout(go,typo||T.type==="tf"&&!T.truth?1600:650);
   }else{MS.combo=0;MS.wrong++;MS.first[e.it.id]=1;
     if(MS.kind==="round"){var m2=mst(CUR);m2.got[e.it.id]=0;save();var tg=MSTAR[MS.star].tgt;MS.total+=tg-e.need;e.need=tg}
     MS.q.splice(Math.min(MS.q.length,3+Math.floor(Math.random()*3)),0,e);
