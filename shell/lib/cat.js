@@ -848,7 +848,26 @@
   };
   var BACK = ["neon", "balloons", "cattree", "records", "lights", "pothos", "trophy", "poster", "corkboard", "shelf", "clock", "crystals", "terrarium", "desk", "lava", "plant", "scratcher", "tank", "rug", "bed"];
   var FRONT = ["cardbox", "pizza", "mouse", "yarn", "books", "dice", "microscope", "bowls"];
-  function shown(id) { return !!C.items[id] && !C.off[id]; }
+  /* where a piece of furniture stands: a room id, or "" when it is put away. Kept in the hotel (h.at), so it syncs with the rooms;
+     a thing with no entry stands in the lounge unless the old "put away" switch (C.off) is set. */
+  function placeOf(id) {
+    if (!C.items[id]) return "";
+    var h = H(), r = isObj(h.at) ? h.at[id] : undefined;
+    if (r === undefined) return C.off[id] ? "" : "lounge";
+    return r && h.rooms[r] ? r : (r === "-" ? "" : "lounge");
+  }
+  function shown(id) { return placeOf(id) === "lounge"; }
+  function setPlace(id, room) {
+    if (!C.items[id] || (room && !H().rooms[room])) return;
+    var h = H(); if (!isObj(h.at)) h.at = {};
+    h.at[id] = room || "-"; delete C.off[id];
+    touch(); render(); showToast(room ? "Moved to " + ROOMS[room].n + ": " + IT[id].n : "Put away: " + IT[id].n);
+  }
+  function placeSelect(id) {
+    var h = H(), cur = placeOf(id), o = '<option value=""' + (cur ? "" : " selected") + '>In storage</option>';
+    Object.keys(ROOMS).forEach(function (r) { if (h.rooms[r]) o += '<option value="' + r + '"' + (cur === r ? " selected" : "") + '>' + esc(ROOMS[r].n) + '</option>'; });
+    return '<label class="kmove"><span>Where is it?</span><select data-move-item="' + id + '">' + o + '</select></label>';
+  }
   function twinkle(x, y, c, d) { return '<g class="k-tw" style="animation-delay:' + d + 's">' + rect(x, y, 1, 1, c) + '</g>'; }
   function roomBase() {
     var h = rect(0, 0, 120, 62, "h"), x, y, k;
@@ -1123,15 +1142,16 @@
   }
   function sceneFor(id) {
     var h = H(), room = h.cats[id].room, back = "", front = "";
-    if (room === "lounge") {
-      BACK.forEach(function (i) { if (shown(i)) back += ART[i](); });
-      FRONT.forEach(function (i) { if (shown(i)) front += ART[i](); });
-    }
+    BACK.forEach(function (i) { if (placeOf(i) === room) back += ART[i](); });
+    FRONT.forEach(function (i) { if (placeOf(i) === room) front += ART[i](); });
     return '<svg viewBox="0 0 120 88" class="cat-room" shape-rendering="crispEdges" role="img" aria-label="' + esc(catName(id)) + " in the " + ROOMS[room].n + '">'
       + (room === "lounge" ? roomBase() : themeBase(room)) + back + '<g transform="translate(36 38)">' + catG(catLook(id)) + '</g>' + front + '</svg>';
   }
   function emptyRoom(room) {
-    return '<svg viewBox="0 0 120 88" class="cat-room" shape-rendering="crispEdges" aria-hidden="true">' + (room === "lounge" ? roomBase() : themeBase(room)) + '</svg>';
+    var back = "", front = "";
+    BACK.forEach(function (i) { if (placeOf(i) === room) back += ART[i](); });
+    FRONT.forEach(function (i) { if (placeOf(i) === room) front += ART[i](); });
+    return '<svg viewBox="0 0 120 88" class="cat-room" shape-rendering="crispEdges" aria-hidden="true">' + (room === "lounge" ? roomBase() : themeBase(room)) + back + front + '</svg>';
   }
 
   /* ---------- hotel screens ---------- */
@@ -1203,6 +1223,7 @@
     ".ktreats{display:grid;grid-template-columns:repeat(auto-fit,minmax(84px,1fr));gap:8px;margin:0 0 10px}.ktreats button{border:2px solid var(--line);background:var(--card);color:var(--ink);padding:8px 4px;display:flex;flex-direction:column;align-items:center;gap:2px;font-size:.78rem;font-weight:700;cursor:pointer}.ktreats button:disabled{opacity:.4;cursor:default}.ktreats span{font-size:1.5rem}.ktreats small{color:var(--mute)}",
     ".khotel{display:grid;grid-template-columns:repeat(2,1fr);gap:10px;margin:8px 0}.kroom{display:flex;flex-direction:column;gap:6px;padding:8px;margin:0;text-align:center;color:var(--ink);font:inherit;cursor:pointer}.kroom b{font-size:.86rem}.kroom small{color:var(--mute)}.kroom .btn{width:100%;padding:8px 4px;font-size:.82rem;margin-top:auto}.kroom.locked .kpic{filter:grayscale(1) brightness(.6)}.kpic svg{display:block;width:100%;height:auto}",
     ".shopc small{color:var(--mute);font-size:.76rem}",
+    ".kmove{display:flex;flex-direction:column;gap:3px;width:100%;font-size:.76rem;color:var(--mute)}.kmove select{width:100%;font:inherit;font-size:.9rem;padding:8px;border:1px solid var(--line);border-radius:10px;background:var(--card);color:var(--ink)}",
     ".kscore{text-align:center;font:700 1.3rem var(--font-m)}.kholes{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}.kholes button.up::after{content:\"\";display:block;width:52%;height:34%;margin:auto;background:var(--k-gr);border:3px solid var(--k-eye);border-radius:60% 60% 30% 30%}.kholes button{aspect-ratio:1;border:3px solid var(--k-eye);background:var(--k-floor);font-size:2.4rem;cursor:pointer;touch-action:manipulation}",
     ".kbadges{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}.kbadges .card{margin:0;padding:10px 4px;text-align:center;font-size:.74rem;opacity:.55}.kbadges .card.got{opacity:1;border-color:var(--ok)}.kbadges span{display:block;font-size:1.6rem}",
     "@media (prefers-reduced-motion: reduce){.kgift{animation:none!important}}"
@@ -1276,7 +1297,7 @@
     ITEMS.forEach(function (it) {
       if (it.kind !== "room") return;
       var own = !!C.items[it.id];
-      h += card(thumb(it), it.n, own ? '<button class="btn' + (C.off[it.id] ? ' sec' : '') + '" data-place="' + it.id + '">' + (C.off[it.id] ? "Put in room" : "In room ✓") + '</button>' : buyBtn(it.id, it.cost), own);
+      h += card(thumb(it), it.n, own ? placeSelect(it.id) : buyBtn(it.id, it.cost), own);
     });
     h += '</div><h3 class="cat-h3">Outfits for ' + esc(catName(H().sel)) + '</h3><div class="shopgrid">';
     ITEMS.forEach(function (it) {
@@ -1333,6 +1354,10 @@
     b.onclick = function () { openApp("room"); };
     $("catclose").onclick = closeApp;
     document.addEventListener("keydown", function (e) { if (open && e.key === "Escape") closeApp(); });
+    a.addEventListener("change", function (e) {
+      var m = e.target.closest && e.target.closest("[data-move-item]");
+      if (m) setPlace(m.getAttribute("data-move-item"), m.value);
+    });
     a.addEventListener("click", function (e) {
       if (e.target.closest("button:disabled")) return;
       var t = e.target.closest("[data-sel],[data-feed],[data-room],[data-adopt],[data-move],[data-hole],[data-tab],[data-a],[data-buy],[data-place],[data-wear],[data-coat],#catscene");
