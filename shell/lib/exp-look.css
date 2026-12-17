@@ -1,0 +1,203 @@
+/* Experimental "New look" (lib/exp.js turns it on with class "xl" on <html>, only after the admin password).
+   Same pages, same data: this file only changes how things look.
+   Rules it follows (from "how to avoid the vibe-coded look" checklists):
+   - one neutral family, one accent (moss green, from a life-sciences school), colour only for meaning
+   - no rainbow side or top stripes, no glow, no gradients; depth from surface tone and one soft shadow
+   - group with space, not boxes: a card inside a card becomes a quiet tinted area
+   - one sans for the interface, one serif only for big page titles; sentence case; weight for hierarchy
+   - radius by role: surfaces 16px, controls 12px, small labels 8px
+   - one primary button, one secondary; clear hover, press, focus and disabled states
+   - short motion (140ms) on a soft curve, off when the device asks for reduced motion
+   - 44px touch targets on phones, 16px side gutters, no sideways scroll
+   The Study Cat keeps its pixel style. */
+
+html.xl:root{
+  --bg:#F5F4EF; --card:#FFFFFF; --soft:#EDECE6; --ink:#191A17; --mute:#62655D; --line:#E4E3DC; --line2:#D2D1C8;
+  --xa:#2D5B4B; --xas:#E4EDE8; --acc-ink:#FFFFFF; --brand:var(--xa); --brand-soft:var(--xas);
+  --ok:#22774A; --ok-soft:#E3F1E8; --no:#B3261E; --no-soft:#FAEAE7; --trap:#B3261E; --trap-soft:#FAEAE7;
+  --teach:#86590A; --teach-soft:#F8EFDC; --ana:#1F6378; --ana-soft:#E3EFF2;
+  --c1:#2D5B4B; --c2:#2D5B4B; --c3:#2D5B4B; --c4:#2D5B4B; --c5:#2D5B4B; --c6:#2D5B4B;
+  --font-b:"Instrument Sans", ui-sans-serif, system-ui, -apple-system, "Segoe UI", sans-serif;
+  --font-d:var(--font-b);
+  --font-s:"Newsreader", "Iowan Old Style", Georgia, serif;
+  --xsh1:0 1px 2px rgba(25,26,23,.05);
+  --xsh2:0 1px 2px rgba(25,26,23,.04), 0 10px 28px -12px rgba(25,26,23,.18);
+  --xease:cubic-bezier(.2,.7,.2,1);
+  --xr-s:16px; --xr-c:12px; --xr-l:8px;
+  color-scheme:light;
+}
+@media (prefers-color-scheme: dark){html.xl:root:not([data-theme=light]){
+  --bg:#111311; --card:#191B19; --soft:#222522; --ink:#ECEDE7; --mute:#A4A89F; --line:#2B2F2B; --line2:#3A3F3A;
+  --xa:#8FCBB0; --xas:#1B2C25; --acc-ink:#0C1712;
+  --ok:#6FD19B; --ok-soft:#16301F; --no:#F2958C; --no-soft:#3A1D1A; --trap:#F2958C; --trap-soft:#3A1D1A;
+  --teach:#E8B860; --teach-soft:#30260F; --ana:#79C3D6; --ana-soft:#122D35;
+  --c1:#8FCBB0; --c2:#8FCBB0; --c3:#8FCBB0; --c4:#8FCBB0; --c5:#8FCBB0; --c6:#8FCBB0;
+  --xsh1:0 1px 0 rgba(255,255,255,.02);
+  --xsh2:0 1px 0 rgba(255,255,255,.03), 0 14px 32px -14px rgba(0,0,0,.6);
+  color-scheme:dark;
+}}
+html.xl:root[data-theme=dark]{
+  --bg:#111311; --card:#191B19; --soft:#222522; --ink:#ECEDE7; --mute:#A4A89F; --line:#2B2F2B; --line2:#3A3F3A;
+  --xa:#8FCBB0; --xas:#1B2C25; --acc-ink:#0C1712;
+  --ok:#6FD19B; --ok-soft:#16301F; --no:#F2958C; --no-soft:#3A1D1A; --trap:#F2958C; --trap-soft:#3A1D1A;
+  --teach:#E8B860; --teach-soft:#30260F; --ana:#79C3D6; --ana-soft:#122D35;
+  --c1:#8FCBB0; --c2:#8FCBB0; --c3:#8FCBB0; --c4:#8FCBB0; --c5:#8FCBB0; --c6:#8FCBB0;
+  --xsh1:0 1px 0 rgba(255,255,255,.02);
+  --xsh2:0 1px 0 rgba(255,255,255,.03), 0 14px 32px -14px rgba(0,0,0,.6);
+  color-scheme:dark;
+}
+/* one accent everywhere (pages set a colour per lecture on <body>) */
+html.xl body,html.xl body[data-topic]{--acc:var(--xa)!important;--acc-soft:var(--xas)!important}
+
+/* ---------- type ---------- */
+html.xl body{background:var(--bg);color:var(--ink);font-family:var(--font-b);font-size:16.5px;line-height:1.6;-webkit-font-smoothing:antialiased;-moz-osx-font-smoothing:grayscale;text-rendering:optimizeLegibility}
+html.xl ::selection{background:var(--xas);color:var(--ink)}
+html.xl h1:not(.catapp *){font-family:var(--font-s);font-weight:500;font-size:2.3rem;line-height:1.08;letter-spacing:-.022em;margin-bottom:6px}
+html.xl h2:not(.catapp *){font-family:var(--font-b);font-weight:600;font-size:1.32rem;line-height:1.25;letter-spacing:-.016em}
+html.xl h3:not(.catapp *){font-family:var(--font-b);font-weight:600;font-size:1.06rem;letter-spacing:-.01em}
+html.xl .lede{color:var(--mute);font-size:1.04rem;line-height:1.6;max-width:60ch}
+html.xl b,html.xl strong{font-weight:600}
+html.xl a{color:var(--acc);text-decoration-thickness:1px;text-underline-offset:3px}
+html.xl :focus-visible{outline:2px solid var(--acc);outline-offset:2px;border-radius:6px}
+html.xl .big,html.xl .score{font-family:var(--font-s);font-weight:500;letter-spacing:-.02em}
+html.xl .score{font-size:3rem}
+html.xl th{font-size:.8rem;font-weight:600;text-transform:none;letter-spacing:0;color:var(--mute)}
+html.xl td,html.xl th{border-bottom-color:var(--line)}
+@media (max-width:520px){html.xl h1:not(.catapp *){font-size:1.95rem}}
+
+/* ---------- header: the one translucent surface ---------- */
+html.xl .top{background:color-mix(in srgb,var(--bg) 84%,transparent);-webkit-backdrop-filter:saturate(1.4) blur(14px);backdrop-filter:saturate(1.4) blur(14px);border-bottom:1px solid var(--line);box-shadow:none}
+@supports not (background:color-mix(in srgb,red 50%,blue)){html.xl .top{background:var(--bg)}}
+html.xl .top-in b,html.xl .brand b{font-family:var(--font-b);font-weight:600;font-size:1.02rem;letter-spacing:-.01em}
+html.xl .brand span,html.xl .top-in .sub{color:var(--mute);font-size:.82rem}
+html.xl .homebtn,html.xl .hubsw-btn{border:1px solid var(--line2);background:var(--card);border-radius:var(--xr-l);padding:5px 11px;font-weight:600;font-size:.84rem;color:var(--ink);box-shadow:var(--xsh1);transition:background .14s var(--xease),border-color .14s var(--xease)}
+html.xl .homebtn:hover,html.xl .hubsw-btn:hover{background:var(--soft);border-color:var(--line2)}
+html.xl .hubsw-btn[aria-expanded="true"]{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+html.xl .hudchip{border-radius:var(--xr-l);font-weight:500;font-size:.82rem;color:var(--mute);transition:background .14s var(--xease),color .14s var(--xease)}
+html.xl button.hudchip:hover{background:var(--soft);color:var(--ink)}
+html.xl .hudchip .lv,html.xl .hudchip .lv i{border-radius:99px}
+html.xl .tabs{gap:4px;margin-top:8px}
+html.xl .tab{font-weight:500;font-size:.92rem;color:var(--mute);padding:10px 12px 11px;border-bottom:2px solid transparent;transition:color .14s var(--xease),border-color .14s var(--xease)}
+html.xl .tab:hover{color:var(--ink)}
+html.xl .tab[aria-selected="true"]{color:var(--ink);font-weight:600;border-bottom-color:var(--ink)}
+html.xl .badge{border-radius:99px;font-weight:600}
+
+/* switcher menu */
+html.xl .hubsw-menu{border-radius:var(--xr-s);border-color:var(--line);box-shadow:var(--xsh2);padding:8px}
+html.xl .hubsw-item{border:0;border-radius:var(--xr-c);background:none;padding:10px 12px}
+html.xl .hubsw-item:hover{background:var(--soft)}
+html.xl .hubsw-item.on{background:var(--xas)}
+html.xl .hubsw-row b{font-family:var(--font-b);font-weight:600;font-size:.98rem}
+html.xl .hubsw-cur{border-radius:var(--xr-l);font-weight:600}
+html.xl .hubsw-sync{border:0;border-radius:var(--xr-c);background:var(--soft)}
+html.xl .hubsw-sbtn{border-radius:var(--xr-l);font-weight:600}
+html.xl .hubsw-all{border:1px solid var(--line);border-radius:var(--xr-c);font-weight:500}
+
+/* ---------- layout ---------- */
+html.xl main{padding-top:30px}
+html.xl .hero{margin-bottom:8px}
+
+/* ---------- surfaces ---------- */
+html.xl .card:not(.catapp *){background:var(--card);border:1px solid var(--line)!important;border-radius:var(--xr-s);padding:20px;box-shadow:var(--xsh1)}
+/* no cards inside cards: inner boxes become a quiet tinted area */
+html.xl .card .card:not(.catapp *),html.xl .card .mcard,html.xl .card .startbig button.sec,html.xl .card .tile{background:var(--soft);border:0!important;box-shadow:none;border-radius:var(--xr-c)}
+html.xl .mcard{border-radius:var(--xr-c);border-left-width:1px}
+html.xl .startbig button{border-radius:var(--xr-c);transition:background .14s var(--xease)}
+html.xl .card .startbig button.sec:hover{background:color-mix(in srgb,var(--soft) 70%,var(--line2))}
+html.xl .startbig button:not(.sec){box-shadow:var(--xsh1)}
+html.xl .startbig button:not(.sec):hover{background:color-mix(in srgb,var(--acc) 88%,var(--ink))}
+html.xl .tiles{gap:12px}
+html.xl a.tile,html.xl .tile{border:1px solid var(--line);border-top:1px solid var(--line);border-radius:var(--xr-s);background:var(--card);padding:18px 20px;box-shadow:var(--xsh1);transition:transform .14s var(--xease),box-shadow .14s var(--xease),border-color .14s var(--xease)}
+html.xl a.tile:hover,html.xl button.tile:hover{background:var(--card);border-color:var(--line2);box-shadow:var(--xsh2);transform:translateY(-1px)}
+html.xl a.tile:active,html.xl button.tile:active{transform:none;box-shadow:var(--xsh1)}
+html.xl .tile .tn{color:var(--mute);font-weight:500;font-size:.8rem;text-transform:none;letter-spacing:0}
+html.xl .tile .tt{font-family:var(--font-b);font-weight:600;font-size:1.18rem;letter-spacing:-.014em}
+html.xl .tile .ts{color:var(--mute);font-size:.92rem;line-height:1.5}
+html.xl .tile .st{border-top:1px solid var(--line);color:var(--mute);font-size:.82rem}
+html.xl .tile .pb,html.xl .mstar .pb{border-radius:99px;overflow:hidden}
+html.xl .pill{border-radius:var(--xr-l);font-weight:600;background:var(--xas);color:var(--acc)}
+html.xl .chip{border-radius:var(--xr-l);font-weight:500}
+html.xl .nexttest{border-radius:var(--xr-s)}
+html.xl .out{border-radius:var(--xr-c);background:var(--soft)}
+html.xl .box{border-left-width:2px;padding:4px 0 4px 16px}
+html.xl .box > b:first-child{font-size:.8rem;font-weight:600;text-transform:none;letter-spacing:0}
+html.xl .box.trap,html.xl .box.teach{border-radius:0 var(--xr-c) var(--xr-c) 0;padding:10px 16px}
+
+/* ---------- buttons ---------- */
+html.xl .btn:not(.catapp *){display:inline-flex;align-items:center;justify-content:center;gap:8px;min-height:44px;padding:0 20px;border:0;border-radius:var(--xr-c);font-weight:600;font-size:.97rem;letter-spacing:-.005em;background:var(--acc);color:var(--acc-ink);box-shadow:var(--xsh1);transition:background .14s var(--xease),transform .1s var(--xease)}
+html.xl .btn:not(.catapp *):hover:not(:disabled){background:color-mix(in srgb,var(--acc) 88%,var(--ink))}
+html.xl .btn:not(.catapp *):active:not(:disabled){transform:scale(.98)}
+html.xl .btn.sec:not(.catapp *){background:var(--card);color:var(--ink);border:1px solid var(--line2)}
+html.xl .btn.sec:not(.catapp *):hover:not(:disabled){background:var(--soft)}
+html.xl .btn:disabled{opacity:.4}
+html.xl .ghost{border:1px solid var(--line2);border-radius:var(--xr-c);color:var(--ink);font-weight:500;font-size:.9rem;padding:7px 13px;background:none;transition:background .14s var(--xease)}
+html.xl .ghost:hover{background:var(--soft);border-color:var(--line2)}
+html.xl .seg{border:0;background:var(--soft);border-radius:var(--xr-c);padding:3px;gap:2px}
+html.xl .seg button{background:none;border:0!important;border-radius:9px;font-weight:500;color:var(--mute);padding:7px 13px;transition:background .14s var(--xease),color .14s var(--xease)}
+html.xl .seg button:hover:not([disabled]){color:var(--ink)}
+html.xl .seg button[aria-pressed="true"]{background:var(--card);color:var(--ink);font-weight:600;box-shadow:0 1px 2px rgba(0,0,0,.08),0 0 0 1px var(--line)}
+
+/* ---------- questions ---------- */
+html.xl .chk{border:1px solid var(--line);border-radius:var(--xr-s);background:var(--card);padding:16px 18px;box-shadow:var(--xsh1)}
+html.xl .chk .qh{font-size:.8rem;font-weight:600;text-transform:none;letter-spacing:0;color:var(--acc)}
+html.xl .qtext{font-weight:600;font-size:1.04rem;line-height:1.45}
+html.xl .opts{gap:8px}
+html.xl .opt{border:1px solid var(--line2);border-radius:var(--xr-c);background:var(--card);padding:13px 16px;line-height:1.45;transition:border-color .14s var(--xease),background .14s var(--xease),transform .1s var(--xease)}
+html.xl .opt:hover:not([disabled]){border-color:var(--acc);background:color-mix(in srgb,var(--xas) 45%,var(--card))}
+html.xl .opt:active:not([disabled]){transform:scale(.995)}
+html.xl .opt.ok{border-color:var(--ok);background:var(--ok-soft);box-shadow:inset 0 0 0 1px var(--ok)}
+html.xl .opt.no{border-color:var(--no);background:var(--no-soft);box-shadow:inset 0 0 0 1px var(--no)}
+html.xl .fb{border-radius:var(--xr-c);padding:12px 14px}
+html.xl .qhead{color:var(--mute);font-size:.86rem}
+html.xl .timer{font-variant-numeric:tabular-nums}
+html.xl .bar{height:6px;border-radius:99px;background:var(--soft)}
+html.xl .bar i{border-radius:99px}
+html.xl .rail{gap:3px}
+html.xl .rail button{height:6px;border:0;border-radius:99px;background:var(--line2)}
+html.xl .rail button.done{background:var(--ok)}
+html.xl .rail button.cur{background:var(--ink)}
+html.xl .ladder span{border-radius:var(--xr-l);font-weight:600}
+html.xl .ladder span.on{background:var(--ink);color:var(--bg)}
+
+/* fields */
+html.xl input[type=text],html.xl input[type=search],html.xl input[type=password],html.xl input[type=number],html.xl textarea,html.xl .typein input,html.xl .search{border:1px solid var(--line2);border-radius:var(--xr-c);background:var(--card);color:var(--ink);font-family:var(--font-b);font-size:16px;transition:border-color .14s var(--xease),box-shadow .14s var(--xease)}
+html.xl input[type=text]:focus,html.xl input[type=search]:focus,html.xl textarea:focus,html.xl .typein input:focus,html.xl .search:focus{outline:0;border-color:var(--acc);box-shadow:0 0 0 3px var(--xas)}
+
+/* ---------- bars at the bottom ---------- */
+html.xl .nav{background:var(--card);border-top:1px solid var(--line);box-shadow:0 -1px 0 var(--line)}
+html.xl .nav-in{padding-top:10px;padding-bottom:calc(10px + env(safe-area-inset-bottom))}
+html.xl .ftimer{background:var(--card);border-top:1px solid var(--line);box-shadow:none;font-family:var(--font-b)}
+html.xl .ftimer-lab{font-weight:500;color:var(--mute);font-size:.8rem;text-transform:none;letter-spacing:0}
+html.xl .ftimer-time{font-weight:600;letter-spacing:-.01em}
+html.xl .ftimer-btn{border-radius:var(--xr-c);font-weight:600;min-height:44px;background:var(--ink);color:var(--bg);transition:transform .1s var(--xease)}
+html.xl .ftimer-btn:active{transform:scale(.98)}
+html.xl .ftimer-btn[aria-pressed=true]{background:var(--soft);color:var(--ink);border:1px solid var(--line2)}
+
+/* ---------- overlays ---------- */
+html.xl .modal .mbox,html.xl .focuspanel,html.xl .glpop,html.xl .sdcard{border-radius:var(--xr-s);box-shadow:var(--xsh2)}
+html.xl .toast{border-radius:var(--xr-c);box-shadow:var(--xsh2);font-weight:500}
+html.xl .st-card,html.xl .st-kpi,html.xl .pt-card{border-radius:var(--xr-s)}
+html.xl .st-pill{border-radius:var(--xr-l)}
+html.xl .flash,html.xl .vcard{border-radius:var(--xr-s)}
+html.xl .gamegrid button,html.xl .tf button,.match button,html.xl .vfilter button,html.xl .mstar{border-radius:var(--xr-c)}
+
+/* motion off when asked */
+@media (prefers-reduced-motion:reduce){html.xl *{transition:none!important}}
+
+/* phone */
+@media (max-width:520px){
+  html.xl main{padding-top:22px}
+  html.xl .card:not(.catapp *){padding:16px}
+  html.xl a.tile,html.xl .tile{padding:16px}
+  html.xl .tab{padding:10px 10px 11px}
+}
+html.xl .tile .tt{color:var(--ink)}
+/* chosen filters: a quiet tint, not a block of solid colour */
+html.xl .vfilter button,html.xl .fx-chip,html.xl .sdtabs .ghost{border-radius:var(--xr-l);font-weight:500;transition:background .14s var(--xease),border-color .14s var(--xease)}
+html.xl .vfilter button[aria-pressed="true"],html.xl .fx-chip[aria-pressed="true"],html.xl .sdtabs [aria-pressed="true"],html.xl .speak[aria-pressed="true"]{background:var(--xas);color:var(--acc);border-color:color-mix(in srgb,var(--acc) 45%,transparent);font-weight:600}
+html.xl .fx-view[aria-pressed="true"]{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+html.xl .stepmeta .ghost{white-space:nowrap}
+@media (max-width:520px){html.xl h1:not(.catapp *){font-size:clamp(1.6rem,7.4vw,1.95rem)}}
+html.xl .setbtn{border:0;background:none;color:var(--mute);font:inherit;font-size:.84rem;font-weight:500;padding:4px 9px;border-radius:var(--xr-l);cursor:pointer;margin-left:auto}
+html.xl .setbtn:hover{background:var(--soft);color:var(--ink)}
+@media (max-width:520px){html.xl .hud .hudchip{font-size:.76rem;padding:4px 3px}}

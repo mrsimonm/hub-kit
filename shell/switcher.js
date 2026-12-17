@@ -4,6 +4,23 @@
 (function () {
   "use strict";
 
+  /* Experimental lab (lib/exp.js, password-locked): load it, and put the "New look" on before the page paints */
+  (function () {
+    var me = document.currentScript;
+    var base = me && me.src ? me.src.replace(/switcher\.js(\?.*)?$/, "") : "";
+    try {
+      if (localStorage.getItem("{{PREFIX}}.exp.look") === "1" && localStorage.getItem("{{PREFIX}}.exp.unlocked")) {
+        document.documentElement.classList.add("xl");
+        var l = document.createElement("link");
+        l.id = "xl-css"; l.rel = "stylesheet"; l.href = base + "lib/exp-look.css";
+        document.head.appendChild(l);
+      }
+    } catch (e) {}
+    var s = document.createElement("script");
+    s.src = base + "lib/exp.js";
+    document.head.appendChild(s);
+  })();
+
   /* HUB:BEGIN */
   var HUBS = [];
   var TOOLS = [];

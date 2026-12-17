@@ -283,6 +283,7 @@ function generateSwJs(subjects) {
   const rootShell = [
     "./", "./index.html", "./switcher.js", "./manifest.webmanifest",
     "./lib/firebase-config.js", "./lib/firebase-sync.js", "./lib/cat.js", "./lib/stats.js",
+    "./lib/exp.js", "./lib/exp-look.css",
     "./icon-192.png", "./icon-512.png", "./icon-maskable-512.png"
   ];
   const subjShellLines = [];
