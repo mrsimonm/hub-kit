@@ -57,7 +57,8 @@ function placeholders(hub) {
     SCHOOL: hub.school,
     BG_COLOR: colors.background || "#10161A",
     THEME_COLOR: colors.theme || colors.background || "#10161A",
-    LANG: hub.lang || ""
+    LANG: hub.lang || "",
+    EXP_HASH: /^[0-9a-f]{64}$/.test(hub.experimentalHash || "") ? hub.experimentalHash : ""
   };
 }
 
