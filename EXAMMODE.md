@@ -57,6 +57,24 @@ Unit ids are `u01`, `u02`, …; lesson ids are unique inside the unit. Progress 
 
 `match` pairs must be unique both ways. In `order` no two items may be interchangeable. A `fill` gap may only have one correct word.
 
+## Practice activities (made by the engine)
+
+Nothing to write for these. *Practise this idea* (on the map, once a lesson of that idea is done), *Mixed review* and the *Mock test* also use
+activities made from the items above, only with their own texts:
+
+| Made from | Gives |
+|---|---|
+| `sort` | Odd one out (a group needs 3 or more items); quick calls (one item, pick its group) |
+| `match` | Which one fits (both directions) |
+| `order` | What comes next, Find the swap (4 or more items) |
+| `fill` | Finish the word: type the missing word (letters only, 4 or more) |
+| `lie` | Quick calls: true or false |
+
+So write items that also work alone: a `sort` item must fit only one group, a `match` pair must be right without the other pairs, and a `lie`
+statement should name its subject instead of starting with "It" (or use a question like "Which one is false about viruses?").
+New activities come first, then the ones not seen for longest; misses come back in the next round. What was seen and missed is kept per item
+position (`xm-u01-l1-3~odd2`) on the device only, so add new items at the end of a lesson.
+
 Drawings are inline SVG in `art`: use single quotes inside, `viewBox`, no scripts, no outside files, and only the hub's colours
 (`var(--ink)`, `var(--mute)`, `var(--line)`, `var(--card)`, `var(--soft)`, `var(--acc)`, `var(--acc-soft)`, `var(--teach)`, `var(--teach-soft)`,
 `var(--trap)`, `var(--trap-soft)`, `var(--ok)`, `var(--ok-soft)`, `var(--ana)`, `var(--ana-soft)`), so they work in light and dark. For `label`, never write the answers in the drawing.
