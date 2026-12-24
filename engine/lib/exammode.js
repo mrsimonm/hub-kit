@@ -26,9 +26,12 @@
   function saveP() { if (shared) { GEOPath.save(); return; } write(KEY, OWN); if (window.GEOSync && GEOSync.touch) GEOSync.touch(); }
   if (!shared && window.GEOSync && GEOSync.register) GEOSync.register({
     key: "pt", get: function () { return OWN; },
-    set: function (m) { OWN.done = (m && m.done) || {}; OWN.cur = (m && m.cur) || {}; write(KEY, OWN); if (PLAY === null && on()) map(); },
+    set: function (m) { OWN.done = (m && m.done) || {}; OWN.cur = (m && m.cur) || {}; write(KEY, OWN); },
     merge: function (a, b) { a = a || {}; b = b || {}; return { done: Object.assign({}, b.done || {}, a.done || {}), cur: Object.assign({}, b.cur || {}, a.cur || {}) }; }
   });
+  /* progress from another device: redraw an open map, only when the numbers really changed */
+  var SHOWN = -1;
+  if (window.GEOSync && GEOSync.subscribe) GEOSync.subscribe(function () { if (C && PLAY === null && on() && !view().hidden && sum(lessons()).n !== SHOWN) map(); });
   function saveL() { write(LKEY, LOC); }
   function today() { var d = new Date(); return d.getFullYear() + "-" + (d.getMonth() + 1) + "-" + d.getDate(); }
   function dayN() { return LOC.day === today() ? LOC.n : 0; }
@@ -86,6 +89,7 @@
     PLAY = null; document.body.classList.remove("xm-play");
     var ls = lessons(), s = sum(ls), p = pct(s), nx = nextLesson(LASTL), green = C.list.filter(uDone).length, started = s.n > 0;
     var known = ls.filter(lDone), miss = Object.keys(LOC.miss).length;
+    SHOWN = s.n;
     if (OPEN === null) OPEN = nx ? nx.u.id : "";
     var h = '<div class="xm-top"><h1>Exam mode</h1><button class="ghost" data-x="exit">Back to all lessons</button></div>' +
       '<div class="card xm-hero"><div class="xm-big"><b>' + pctTxt(s) + '%</b><span>of ' + esc(C.title) + '<br><small>' + s.n + " of " + s.all + " steps</small></span></div>" + bar(p) +
