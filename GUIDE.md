@@ -97,3 +97,7 @@ Check each hub locally, then commit and push each hub (and hub-kit). Placeholder
 **Subject change** (lessons, questions): edit and commit the subject repo (`~/Projects/<id>-hub`), then in the family hub run `node tools/hub.js sync`, commit and push.
 
 **New family hub**: make a folder with `hub.json` and `subjects.json` (copy from an existing family hub), add it to [hubs.json](hubs.json), run `node tools/build.js all`, then publish it (section 4).
+
+## 8. Exam mode
+
+A separate page (`#exammode`, button in the top bar) for passing the exam from zero. Format, rules and checker: [EXAMMODE.md](EXAMMODE.md). To add it to a hub: copy `engine/lib/exammode.js` to `lib/`, add `<script src="lib/exammode.js" data-dir="courses/<name>/exammode/" data-key="<name>Hub"></script>` after `app.js` and `lib/path.js`, add the file to `SHELL` in `sw.js`, and write the content folder. The file is the same in every hub: edit it in `engine/lib/`, then copy it. In eco-hub the script tag sits outside the generated `scripts` region on purpose.

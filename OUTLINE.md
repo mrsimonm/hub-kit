@@ -10,6 +10,7 @@ Every hub is the same engine with different course data. Live sites are on GitHu
 | **Op Man Hub** | 3BE216 Operations Management (Felipe Martinez) | VŠE Prague | https://mrsimonm.github.io/opman-hub/ | `mrsimonm/opman-hub` | `opmanHub.v1` | interactive widgets (steel bars, lead-time timelines, break-even, drag/sort/order), calculation drills, 90-min mock tests, practice-test apply sets |
 | **Eco Hub** | Fundamentals of Ecology (Martin Bulla & Peter Mikula) | ČZU Prague | https://mrsimonm.github.io/eco-hub/ | `mrsimonm/eco-hub` | `ecoHub.v1` | "tick all that apply" drill (exam scoring), real exam format (19 q / 10 min), exam study path |
 | **Bio Hub** | ZEX108E Fundamentals of Biology | ČZU Prague | https://mrsimonm.github.io/bio-hub/ | `mrsimonm/bio-hub` | `bioHub.v1` | 12 lectures, 24-question exam practice |
+| **Zoology Hub** | ZEX109E Zoology | ČZU Prague | not published yet | local `zoo-hub` | `zooHub.v1` | Exam mode only (vertebrates, then invertebrates), links to Field Eye |
 
 ## Family hubs (several subjects in one app)
 
@@ -34,6 +35,7 @@ Their hub-level files (picker, switcher, offline cache, Study Cat, stats, sign-i
 - **Dictionary**: every term, searchable, blur-to-test.
 - **Study path** ("Start studying"): one test walked through in small steps.
 - **XP, levels, streak, daily goal, focus sprint timer** and the **Study Cat**.
+- **Exam mode** (Bio, Eco, Geology, Zoology): its own page for passing the exam from zero, tiny cards with an activity after each. See [EXAMMODE.md](EXAMMODE.md).
 - **Offline PWA**, light and dark mode, phone-first layout.
 - **Optional Google sign-in sync** through Firebase (one project per hub).
 

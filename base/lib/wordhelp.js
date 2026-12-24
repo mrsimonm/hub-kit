@@ -32,7 +32,7 @@ var DICT=null,FOR=null,BYMEAN=null,TERMS=null;
 function add(map,term,mean,rank,src){
   if(!term||!mean)return;var k=norm(term);if(k.length<3||STOP[k])return;
   [k,k+"s",k+"es",k.replace(/y$/,"ies"),k.replace(/(es|s)$/,"")].forEach(function(x){
-    if(x.length<3)return;(map[x]=map[x]||[]).push({term:term,mean:mean,rank:rank,src:src});
+    if(x.length<3||STOP[x])return;(map[x]=map[x]||[]).push({term:term,mean:mean,rank:rank,src:src});
   });
 }
 function build(){
@@ -185,7 +185,7 @@ var mo,timer;
 function watch(){mo.observe(document.body,{childList:true,subtree:true,attributes:true,attributeFilter:["hidden","disabled","class"]})}
 function scan(){
   /* the lectures may load after this script: keep watching until they are there */
-  if(!window.GEO||!GEO.topics||!GEO.topics.length){watch();return}
+  if(!window.GEO||!GEO.topics||!GEO.topics.length&&!(window.GEOWords&&GEOWords.all)){watch();return}
   build();mo.disconnect();
   try{Array.prototype.forEach.call(document.querySelectorAll(PROMPTS),function(el){if(!el.closest(NEVER))mark(el)})}
   finally{watch()}
