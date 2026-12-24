@@ -184,5 +184,6 @@
 
   function init() { var v = document.getElementById("v-path"); if (v) v.addEventListener("click", onClick); }
   if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", init); else init();
-  window.GEOPath = { open: open, cta: cta };
+  /* store/save: Exam mode (lib/exammode.js) keeps its progress in the same synced field */
+  window.GEOPath = { open: open, cta: cta, store: function () { return P; }, save: save };
 })();
