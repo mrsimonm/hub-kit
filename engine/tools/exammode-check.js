@@ -109,6 +109,23 @@ files.forEach((f) => {
   const L = { vocab: [], explain: U.words || {}, _extra: extra }, miss = WC.uncovered(L, WC.buildDict(LECTURES.concat([L]), WORDS), WORDS).filter((x) => !EVERYDAY.has(x));
   if (miss.length) err(f, 'no explanation for: ' + miss.join(", ") + '. Add each to "words" in this unit.');
 });
+/* the study path ("fast" in index.json): every reference must exist */
+if (!only.length) {
+  let I = {}; try { I = JSON.parse(fs.readFileSync(idx, "utf8")); } catch (e) {}
+  const F = I.fast, U = {}; files.forEach((f) => { try { const u = JSON.parse(fs.readFileSync(path.join(dir, f), "utf8")); U[u.id] = u; } catch (e) {} });
+  if (F) {
+    const W = "index.json fast", seen = {}, ids = {}, get = (k) => { const [u, l] = String(k).split("-"); return U[u] && U[u].lessons.find((x) => x.id === l); };
+    if (!Array.isArray(F.chapters) || !F.chapters.length || !Array.isArray(F.checks) || !F.checks.length) err(W, "needs chapters and checks");
+    (F.chapters || []).forEach((c) => {
+      if (!isS(c.id) || !isS(c.title) || ids[c.id]) err(W, "a chapter needs its own id and a title: " + c.id); ids[c.id] = 1;
+      (c.steps || []).forEach((x) => { const l = get(x[0]); if (!l) err(W, "no lesson " + x[0]); else if (l.check) err(W, x[0] + " is a unit check: it also asks what the path leaves out"); if (seen[x[0]]) err(W, x[0] + " is there twice"); seen[x[0]] = 1; if (!isS(x[1])) err(W, x[0] + " needs a reason"); });
+    });
+    (F.memo || []).forEach((m) => (m.from || []).forEach((k) => { const l = get(k), it = l && l.items[+String(k).split("-")[2]]; if (!it || !(it.t === "order" || it.t === "match" || it.t === "learn" && it.pts)) err(W, "memo " + m.id + ": " + k + " is not an order, a match or a card with pts"); }));
+    (F.checks || []).forEach((c) => { if (!isS(c.id) || !isS(c.title) || !(c.n > 0) || !(c.pass > 0)) err(W, "a check needs id, title, n and pass"); (c.units || []).forEach((u) => { if (!U[u]) err(W, "check " + c.id + ": no unit " + u); }); if (c.tick ? !F.tick : !Array.isArray(c.kinds)) err(W, "check " + c.id + " needs kinds, or tick with fast.tick"); });
+    if (F.tick) { try { JSON.parse(fs.readFileSync(path.join(dir, F.tick.file), "utf8")).forEach((q) => { if (!U[F.tick.units[q.t]]) err(W, "tick: no unit for " + q.t); }); } catch (e) { err(W, "tick: " + e.message); } }
+    console.log("Study path: " + Object.keys(seen).length + " lessons in " + F.chapters.length + " parts");
+  }
+}
 console.log(files.length + " unit(s), " + lessons + " lessons, " + cards + " cards, " + tasks + " activities " + JSON.stringify(totals));
 console.log(bad ? "FAILED: " + bad + " error(s), " + warn + " warning(s)" : "OK" + (warn ? ", " + warn + " warning(s)" : ""));
 process.exit(bad ? 1 : 0);
