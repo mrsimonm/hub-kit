@@ -24,7 +24,7 @@
     merge: function (a, b) {
       a = a || {}; b = b || {};
       var cur = Object.assign({}, b.cur || {});
-      Object.keys(a.cur || {}).forEach(function (k) { var x = a.cur[k], y = cur[k]; cur[k] = (typeof x === "number" && typeof y === "number") ? Math.max(x, y) : (x != null ? x : y); });
+      Object.keys(a.cur || {}).forEach(function (k) { var x = a.cur[k], y = cur[k]; cur[k] = k === "xm" && window.GEOXM ? GEOXM.merge(x, y) : (typeof x === "number" && typeof y === "number") ? Math.max(x, y) : (x != null ? x : y); });
       return { done: Object.assign({}, b.done || {}, a.done || {}), cur: cur };
     }
   });

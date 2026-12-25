@@ -30,12 +30,55 @@
   if (!shared && window.GEOSync && GEOSync.register) GEOSync.register({
     key: "pt", get: function () { return OWN; },
     set: function (m) { OWN.done = (m && m.done) || {}; OWN.cur = (m && m.cur) || {}; write(KEY, OWN); },
-    merge: function (a, b) { a = a || {}; b = b || {}; return { done: Object.assign({}, b.done || {}, a.done || {}), cur: Object.assign({}, b.cur || {}, a.cur || {}) }; }
+    merge: function (a, b) {
+      a = a || {}; b = b || {}; var cur = Object.assign({}, b.cur || {}, a.cur || {}), xm = xmMerge(a.cur && a.cur.xm, b.cur && b.cur.xm); if (xm) cur.xm = xm;
+      return { done: Object.assign({}, b.done || {}, a.done || {}), cur: cur };
+    }
   });
+  /* Words, mistakes and check results travel in pt.cur.xm as one JSON text { key: [value, second of the last change] }; for each key the
+     newest change wins. LOC stays the working copy on the device and LOC.syn remembers what it held at the last sync. Exam prep only (F).
+     Keys: b = word or list card (box, + 10 when missed), m = missed activity, c = check results, t = weak topics, p = weekly points. */
+  function xmRead(t) { try { var o = JSON.parse(t || "{}"); return o && typeof o === "object" && !Array.isArray(o) ? o : {}; } catch (e) { return {}; } }
+  function xmText(o) { var t = {}; Object.keys(o).sort().forEach(function (k) { t[k] = o[k]; }); return JSON.stringify(t); }
+  function xmMerge(a, b) {
+    if (!a || !b || a === b) return a || b || "";
+    var x = xmRead(a), y = xmRead(b);
+    Object.keys(y).forEach(function (k) { var m = x[k], n = y[k]; if (!Array.isArray(n)) return; if (!Array.isArray(m) || n[1] > m[1] || n[1] === m[1] && JSON.stringify(n[0]) > JSON.stringify(m[0])) x[k] = n; });
+    return xmText(x);
+  }
+  window.GEOXM = { merge: xmMerge }; /* lib/path.js uses it where it owns the field "pt" */
+  function cur() { return shared ? GEOPath.store().cur : OWN.cur; }
+  function xmFlat() {
+    var o = {};
+    Object.keys(LOC.box).forEach(function (k) { o["b" + k] = LOC.box[k]; }); Object.keys(LOC.bad).forEach(function (k) { o["b" + k] = (LOC.box[k] || 0) + 10; });
+    Object.keys(LOC.miss).forEach(function (k) { o["m" + k] = 1; }); Object.keys(LOC.chk).forEach(function (k) { o["c" + k] = LOC.chk[k]; });
+    if (LOC.todo.length) o.t = LOC.todo; if (LOC.pts) o.p = LOC.pts;
+    return o;
+  }
+  /* takes in what other devices did; with push also sends what changed here. True when something here changed. */
+  function xmSync(push) {
+    if (!F) return false;
+    var S = xmRead(LOC.syn), f = xmFlat(), t = Math.floor(Date.now() / 1000), before = JSON.stringify(f), all, c = cur();
+    Object.keys(f).forEach(function (k) { if (!S[k] || JSON.stringify(S[k][0]) !== JSON.stringify(f[k])) S[k] = [f[k], t]; });
+    Object.keys(S).forEach(function (k) { if (!(k in f) && S[k][0] !== 0) S[k] = [0, t]; });
+    all = xmMerge(xmText(S), c.xm); S = xmRead(all);
+    LOC.box = {}; LOC.bad = {}; LOC.miss = {}; LOC.chk = {}; LOC.todo = []; delete LOC.pts;
+    Object.keys(S).forEach(function (k) {
+      var v = S[k][0], n = k.slice(1); if (!v) return;
+      if (k === "t") { if (Array.isArray(v)) LOC.todo = v.slice(); } else if (k === "p") LOC.pts = +v || 0;
+      else if (k.charAt(0) === "b") { if (v % 10) LOC.box[n] = v % 10; if (v >= 10) LOC.bad[n] = 1; }
+      else if (k.charAt(0) === "m") LOC.miss[n] = 1; else if (k.charAt(0) === "c" && Array.isArray(v)) LOC.chk[n] = v.slice();
+    });
+    LOC.syn = all; saveL(); if (push) DIRTY = false;
+    if (push && all !== "{}" && c.xm !== all) { c.xm = all; saveP(); }
+    var now = xmFlat(), a = xmText(now), b = xmText(JSON.parse(before)); return a !== b;
+  }
+  document.addEventListener("visibilitychange", function () { if (document.hidden && F && DIRTY) xmSync(true); });
   /* progress from another device: redraw an open map, only when the numbers really changed */
   var SHOWN = -1;
-  if (window.GEOSync && GEOSync.subscribe) GEOSync.subscribe(function () { if (C && PLAY === null && on() && !view().hidden && sum(lessons()).n !== SHOWN && !PAGE) map(); });
-  function saveL() { write(LKEY, LOC); }
+  if (window.GEOSync && GEOSync.subscribe) GEOSync.subscribe(function () { var ch = C && xmSync(false); if (C && PLAY === null && on() && !view().hidden && (ch || sum(lessons()).n !== SHOWN) && !PAGE) map(); });
+  var DIRTY = false;
+  function saveL() { DIRTY = true; write(LKEY, LOC); }
   function today() { var d = new Date(); return d.getFullYear() + "-" + (d.getMonth() + 1) + "-" + d.getDate(); }
   function countDay() { if (LOC.day !== today()) { LOC.day = today(); LOC.n = 0; } LOC.n++; }
   /* seen: when each activity was last done (a counter), so practice takes new ones first, then the oldest */
@@ -480,7 +523,7 @@
   /* ---- the study path ("fast" in index.json) ----
      One continuous line through the must-know lessons. The same lesson keys as the full map, so nothing is lost or done twice.
      Steps: lesson | mix (what this part taught, mixed with older things) | try (a few questions in the real exam's form) | link.
-     On this device only (LOC): words and lists (box, bad), check results (chk), the round clock (rd) and the break (brk). */
+     In LOC: words and lists (box, bad), check results (chk), synced by xmSync; on this device only: the round clock (rd), the break (brk) and an open check (ex). */
   var F = null, STEPS = [], ALL = false, PAGE = "", EX = null, MODE = "mix";
   /* "password" in "fast" keeps the path closed until it is typed once on this device (a door sign, not real protection).
      Without it everybody keeps the normal Exam mode map. Take "password" out of index.json to open the path for all. */
@@ -512,7 +555,8 @@
 
   /* what the one big button does: the path first, then what the last check showed, then mistakes, then a check */
   function upNext() {
-    var s = STEPS.filter(function (x) { return !sDone(x); })[0], l, u, c;
+    var s = STEPS.filter(function (x) { return !sDone(x); })[0], l, u, c, x = exSaved(), xs = x && x.mark && STEPS.filter(function (y) { return y.key === x.mark; })[0], xc = x && !x.mark && F.checks.filter(function (y) { return y.id === x.id; })[0];
+    if (xs || xc) return { t: "Finish: " + (xs || xc).title, sub: "You stopped at question " + (x.i + 1), m: 5, go: function () { if (xs) runStep(xs); else startCheck(xc); } };
     if (s) return { t: s.title, sub: s.c.title, m: sMins(s), go: function () { runStep(s); } };
     while (LOC.todo.length) {
       l = LOC.todo[0].charAt(0) === "x" && byKey(LOC.todo[0]); u = !l && C.list.filter(function (x) { return x.id === LOC.todo[0]; })[0];
@@ -557,8 +601,9 @@
   function nextBtn(first) { var n = upNext(); return '<button class="btn xm-go" data-k="next"><b>' + (first || "Next") + "</b><small>" + esc(n.t) + " · about " + n.m + " min</small></button>"; }
   function home() {
     if (LOC.brk) { if (LOC.brk > Date.now() - 30 * 60000) { breakScreen(); return; } delete LOC.brk; saveL(); }
+    xmSync(true);
     var s = pathSum(), left = STEPS.filter(function (x) { return !sDone(x); }), m = left.reduce(function (a, x) { return a + sMins(x); }, 0), bad = badCount(), w = words(), kn = w.filter(isKnown).length, mem = memos().reduce(function (a, d) { return a.concat(d.cards); }, []);
-    SHOWN = sum(lessons()).n; LOC.pv = { p: pct(s), m: m, ready: F.checks.every(isReady), bad: bad }; saveL(); /* for the overview page of the family hub */
+    SHOWN = sum(lessons()).n; LOC.pv = { p: pct(s), m: m, ready: F.checks.every(isReady), bad: bad }; write(LKEY, LOC); /* for the overview page of the family hub */
     box.innerHTML = '<div class="xm-top"><h1>' + esc(C.title) + '</h1><button class="ghost" data-x="exit">Lessons and slides</button></div>' +
       '<div class="card xm-hero"><div class="xm-big"><b>' + pctTxt(s) + "%</b><span>" + (s.n < s.all ? "of the way to passing" : "of the path is done") + "</span></div>" + bar(pct(s)) +
       '<p class="xm-min">' + (left.length ? "About " + (m > 75 ? Math.round(m / 30) / 2 + " hours" : m + " minutes") + " of learning left, in rounds of 10 minutes." : F.checks.every(isReady) ? "You passed the check twice in a row, with points to spare. Move on to your next exam." : "The whole path is done. Now make sure with the check.") + "</p>" + nextBtn(s.n ? "Continue" : "Start") + "</div>" +
@@ -579,7 +624,7 @@
 
   /* the end of a step: one big button. After about 10 minutes that button is a break. */
   function endCard(title, mid, extra) {
-    clock(); saveL(); PAGE = "end";
+    clock(); saveL(); xmSync(true); PAGE = "end";
     var s = pathSum(), over = LOC.rd.ms >= ROUND, r = Math.min(10, Math.floor(LOC.rd.ms / 60000));
     box.innerHTML = '<div class="card xm-end"><div class="xm-tick" aria-hidden="true">✓</div><h1>' + title + "</h1>" + (mid || "") + '<div class="xm-big"><b>' + pctTxt(s) + "%</b><span>" + (s.n < s.all ? "of the way to passing" : "of the path is done") + "</span></div>" + bar(pct(s)) +
       '<p class="xm-min">' + (over ? "That was a full round. A short break now helps it stick." : "This round: " + r + " of 10 minutes") + "</p>" +
@@ -592,7 +637,7 @@
     if (P.kind === "drill" && P.redo) { REDO = P.redo; again = '<button class="btn xm-go" data-k="redo"><b>Another round</b><small>' + esc(P.name) + "</small></button>"; }
     if (P.kind === "fix" && badCount()) again = '<button class="btn xm-go" data-k="fix"><b>Fix more</b><small>' + badCount() + " left</small></button>";
     if (again) { /* in Words, Mistakes and Memorise the next round is the main button */
-      clock(); saveL(); PAGE = "end"; var over = LOC.rd.ms >= ROUND;
+      clock(); saveL(); xmSync(true); PAGE = "end"; var over = LOC.rd.ms >= ROUND;
       box.innerHTML = '<div class="card xm-end"><div class="xm-tick" aria-hidden="true">✓</div><h1>' + P.first + " of " + P.tasks + "</h1><p>right the first time. The missed ones come back sooner.</p>" + (over ? '<button class="btn xm-go" data-k="break"><b>Take a break</b><small>That was a full round</small></button>' : "") + (over ? again.replace("xm-go", "sec") : again) + ' <button class="btn sec" data-k="next">Back on the path</button> <button class="ghost" data-k="home">Stop here</button></div>'; focusGo(); return;
     }
     endCard(P.kind === "fix" ? "Mistakes fixed" : P.mark ? P.name || "Step done" : "Round done", "<p><b>" + P.first + " of " + P.tasks + "</b> right the first time.</p>");
@@ -734,14 +779,26 @@
     return { it: it, multi: !!it.multi, o: shuffle(o), sel: [] };
   }
   function startCheck(c, mark) {
+    var old = exSaved(); if (old && old.id === c.id && old.mark === mark) { resumeEx(c, old); return; }
     (c.tick ? tickItems() : Promise.resolve(everything())).then(function (all) {
       var pool = all.filter(function (it) { return (!c.units || c.units.indexOf(it.l.u.id) >= 0) && (c.tick || c.kinds.indexOf(it.t) >= 0 && (it.w || it["true"]).length > (it.t === "lie" ? 1 : 2)); }), t = Date.now();
       PAGE = ""; PLAY = { kind: "check" }; EX = { c: c, mark: mark, qs: pick(pool, c.n, true).map(question), i: 0, t0: t, end: c.min ? t + c.min * 60000 : 0 };
       clock(); document.body.classList.add("xm-play"); drawEx();
     }, function () { if (GEO.toast) GEO.toast("The questions could not be loaded. Check the internet and try again."); });
   }
+  /* a check left open (phone locked, page closed) goes on where it was; the time keeps running like in the exam */
+  function exSaved() { var x = LOC.ex; if (x && (Date.now() - x.t0 > 3 * 3600000 || x.end && Date.now() > x.end)) { delete LOC.ex; saveL(); x = null; } return x || null; }
+  function exSave() { var X = EX; LOC.ex = { id: X.c.id, mark: X.mark, step: X.mark || "", i: X.i, t0: X.t0, end: X.end, qs: X.qs.map(function (q) { return { k: q.it.key, o: q.o, sel: q.sel }; }) }; saveL(); }
+  function resumeEx(c, x) {
+    (c.tick ? tickItems() : Promise.resolve(everything())).then(function (all) {
+      var by = {}; all.forEach(function (it) { by[it.key] = it; });
+      if (!x.qs.every(function (q) { return by[q.k]; })) { delete LOC.ex; saveL(); startCheck(c, x.mark); return; }
+      PAGE = ""; PLAY = { kind: "check" }; EX = { c: c, mark: x.mark, i: x.i, t0: x.t0, end: x.end, qs: x.qs.map(function (q) { return { it: by[q.k], multi: !!by[q.k].multi, o: q.o, sel: q.sel }; }) };
+      document.body.classList.add("xm-play"); drawEx();
+    }, function () { if (GEO.toast) GEO.toast("The questions could not be loaded. Check the internet and try again."); });
+  }
   function drawEx() {
-    var X = EX, q = X.qs[X.i], it = q.it, last = X.i === X.qs.length - 1; X.sure = false; clock();
+    var X = EX, q = X.qs[X.i], it = q.it, last = X.i === X.qs.length - 1; X.sure = false; clock(); exSave();
     box.innerHTML = '<div class="xm-ph"><button class="xm-x" data-g="stop" aria-label="Stop the check">✕</button><div class="xm-dots">' + X.qs.map(function (y, k) { return '<button data-g="q' + k + '" class="' + (y.sel.length ? "on" : "") + (k === X.i ? " cur" : "") + '" aria-label="Question ' + (k + 1) + (y.sel.length ? ", answered" : "") + '"><i></i></button>'; }).join("") + '</div><span class="xm-time"></span></div>' +
       '<div class="xm-stage"><p class="xm-tag">Question ' + (X.i + 1) + " of " + X.qs.length + (q.multi ? " · tick all that are true" : "") + '</p><div class="xm-act">' + ask(it) + (it.art ? art(it) : "") + '<div class="opts">' + q.o.map(function (o, k) { return '<button class="opt' + (q.sel.indexOf(k) >= 0 ? " xm-sel" : "") + '" data-g="o' + k + '" aria-pressed="' + (q.sel.indexOf(k) >= 0) + '">' + rich(o[0]) + "</button>"; }).join("") + '</div></div></div><div class="xm-foot xm-exf"><button class="btn sec" data-g="back"' + (X.i ? "" : " disabled") + '>Back</button><button class="btn" data-g="' + (last ? "end" : "next") + '">' + (last ? "Finish" : "Next") + "</button></div>";
     var t = box.querySelector(".xm-time"); window.scrollTo(0, 0);
@@ -750,17 +807,17 @@
   function exClick(g, b) {
     var X = EX, q = X.qs[X.i], k = +g.slice(1), open;
     if (g === "next") { X.i++; drawEx(); } else if (g === "back") { X.i--; drawEx(); }
-    else if (g === "stop") { if (b.classList.contains("sure")) { map(); window.scrollTo(0, 0); } else { b.classList.add("sure"); b.style.width = "auto"; b.style.padding = "0 12px"; b.textContent = "Stop?"; } }
+    else if (g === "stop") { if (b.classList.contains("sure")) { delete LOC.ex; saveL(); map(); window.scrollTo(0, 0); } else { b.classList.add("sure"); b.style.width = "auto"; b.style.padding = "0 12px"; b.textContent = "Stop?"; } }
     else if (g === "end") { open = X.qs.filter(function (y) { return !y.sel.length; }).length; if (open && !X.sure) { X.sure = true; b.textContent = open + " empty. Finish?"; } else endEx(false); }
     else if (g.charAt(0) === "q") { X.i = k; drawEx(); }
     else if (g.charAt(0) === "o") {
       if (q.multi) { var at = q.sel.indexOf(k); if (at < 0) q.sel.push(k); else q.sel.splice(at, 1); } else q.sel = [k];
       box.querySelectorAll(".xm-act [data-g]").forEach(function (x, n) { var s = q.sel.indexOf(n) >= 0; x.classList.toggle("xm-sel", s); x.setAttribute("aria-pressed", s); });
-      box.querySelectorAll(".xm-dots button")[X.i].classList.toggle("on", !!q.sel.length);
+      box.querySelectorAll(".xm-dots button")[X.i].classList.toggle("on", !!q.sel.length); exSave();
     }
   }
   function endEx(late) {
-    var X = EX, c = X.c, good = 0, by = {}, wrong = [], n = X.qs.length, p, goal = need(c), used = Math.max(1, Math.round((Date.now() - X.t0) / 60000)), h; EX = null; clock();
+    var X = EX, c = X.c, good = 0, by = {}, wrong = [], n = X.qs.length, p, goal = need(c), used = Math.max(1, Math.round((Date.now() - X.t0) / 60000)), h; EX = null; delete LOC.ex; clock();
     X.qs.forEach(function (q) {
       var ok = q.o.every(function (o, k) { return !!o[1] === (q.sel.indexOf(k) >= 0); }), it = q.it, u = it.l.u; saw(it.key);
       by[u.id] = by[u.id] || { u: u, bad: 0 }; if (ok) { good++; delete LOC.miss[it.key]; } else { by[u.id].bad++; wrong.push(q); if (it.t !== "tick") LOC.miss[it.key] = 1; }
@@ -772,8 +829,8 @@
       LOC.chk[c.id] = hist(c).concat(p).slice(-10);
       LOC.todo = p >= Math.min(100, goal + 10) ? [] : weak.reduce(function (a, x) { var l = x.u.lessons.filter(function (y) { return !y.check && !lDone(y); })[0]; return a.concat(l ? [l.key] : [], x.u.id); }, []);
     }
-    saveL(); PAGE = "end"; PLAY = null; document.body.classList.remove("xm-play");
-    h = '<div class="card xm-end"><h1>' + good + " of " + n + "</h1>" + (late ? "<p>The time is up.</p>" : "") + "<p>" + (p >= goal + 10 ? "Enough to pass this check, with some points to spare." : p >= goal ? "Enough to pass this check, but only just." : "Not enough yet. " + (X.mark ? "This is only a first try." : "You need " + Math.ceil(n * goal / 100) + " of " + n + ".")) + (c.min ? " You used " + Math.min(c.min, used) + " of " + c.min + " minutes." : "") + "</p>" +
+    saveL(); xmSync(true); PAGE = "end"; PLAY = null; document.body.classList.remove("xm-play");
+    h = '<div class="card xm-end"><h1>' + good + " of " + n + "</h1>" + (late ? "<p>The time is up.</p>" : "") + "<p>" + (p >= goal + 10 ? "Enough to pass this check, with some points to spare." : p >= goal ? "Enough to pass this check, but only just." : "Not enough yet. " + (X.mark ? "This is only a first try." : "You need " + Math.ceil(n * goal / 100) + " of " + n + (c.guess ? ". That is our own target, the real pass mark is not clear." : "."))) + (c.min ? " You used " + Math.min(c.min, used) + " of " + c.min + " minutes." : "") + "</p>" +
       (weak.length && !X.mark ? '<p class="xm-min">Look at these again:</p><ul class="xm-res">' + weak.map(function (x) { return "<li><span>" + esc(x.u.title) + "</span><b>" + x.bad + " wrong</b></li>"; }).join("") + "</ul>" : "") + nextBtn() + '<button class="ghost" data-k="home">Stop here, everything is saved</button></div>' +
       (wrong.length ? '<div class="card"><h2>What was wrong</h2>' + wrong.map(function (q) {
         var r = q.o.filter(function (o) { return o[1]; }), y = q.sel.map(function (k) { return q.o[k]; }).filter(function (o) { return !o[1]; });
