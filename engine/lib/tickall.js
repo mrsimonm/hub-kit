@@ -1,6 +1,7 @@
 /* Tick all that apply: multiple-answer drill (6 options, 1 to 6 correct), first built for Eco Hub. Turn it on with "tickall": "tickall.json" in course.json.
    Each question has 6 options and 1 to 6 of them are correct. Scoring follows the exam rules:
-   every correct option ticked and nothing wrong = 2 points; any wrong tick = 0; correct but incomplete = 0.
+   every correct option ticked and nothing wrong = 2 points; any wrong tick = 0; correct but incomplete = 0
+   (stricter than the exam rules, which do not say what an incomplete answer gets).
    Data: courses/<course>/tickall.json = [{ id, t (lecture id), q, right: [...], wrong: [...], why }]
    (right + wrong = 6 options). Progress: localStorage "<prefix>.tick" = { best: { id: 1 } }. */
 (function () {
@@ -19,9 +20,9 @@
   function menu(host) {
     var n = DATA.length, mastered = DATA.filter(function (q) { return P.best[q.id]; }).length;
     var byT = {}; DATA.forEach(function (q) { (byT[q.t] = byT[q.t] || []).push(q); });
-    var h = '<h1>Tick all that apply</h1><p class="lede">The real exam has questions with <b>6 options where 1 to 6 are correct</b>. You get 2 points only if you tick every correct option and nothing else. One wrong tick and the question is worth 0.</p>';
+    var h = '<h1>Tick all that apply</h1><p class="lede">The real exam has questions with <b>6 options where 1 to 6 are correct</b>. You get the full 2 points only if you tick every correct option and nothing else. One wrong tick and the question is worth 0.</p>';
     h += '<div class="card"><p><b>' + mastered + ' of ' + n + '</b> questions answered perfectly at least once.</p><div class="row" style="margin-top:8px"><button class="btn" data-tk="mix10">10 random questions</button><button class="btn sec" data-tk="weak">Only the ones I haven\'t got yet</button><button class="btn sec" data-tk="all">All ' + n + '</button></div>';
-    h += '<p class="tk-key">Tip for the real exam: if you are not sure about an option, leave it unticked. A missing tick and a wrong tick both give 0, but guessing more options rarely saves a question.</p></div>';
+    h += '<p class="tk-key">Tip for the real exam: if you are not sure about an option, leave it unticked. One wrong tick gives 0. The rules do not say what an incomplete answer gets; here it counts as 0, so you train for full points.</p></div>';
     h += '<div class="card"><h2>By lecture</h2><div class="row" style="margin-top:8px;flex-wrap:wrap">' + Object.keys(byT).sort(function (a, b) { return (GEO.byId[a] ? GEO.byId[a].num : 99) - (GEO.byId[b] ? GEO.byId[b].num : 99); }).map(function (t) {
       var qs = byT[t], ok = qs.filter(function (q) { return P.best[q.id]; }).length;
       return '<button class="btn sec" data-tk="t:' + esc(t) + '">' + esc(topicName(t) || t) + ' · ' + ok + '/' + qs.length + '</button>';
