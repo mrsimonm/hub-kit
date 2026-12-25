@@ -101,7 +101,9 @@ study-hub `prep/`); everybody else keeps the map. It is a door sign, not protect
 - `checks`: `min` only when the real time limit is known, and `real` says what is known and what is our own target. `tick: true` uses the tick-all questions (`fast.tick`: file and lecture to unit). `weekly` adds the points from weekly tests.
 - `tickTry`: a few tick-all questions after each part. `skipWords`: vocabulary groups to leave out. `memoLinks`: links under Memorise.
 - Words come from the vocabulary of the lessons; a subject without one uses the names on the cards.
-- Words, mistakes, check results and the round clock are kept on the device (`<key>.exammode.local`). Only finished steps go to the cloud.
+- Words, mistakes and check results work from the device (`<key>.exammode.local`) and are synced as one JSON text in `pt.cur.xm`; for each word or mistake
+  the newest change wins (`xmSync`, `xmMerge`). `lib/path.js` must call `GEOXM.merge` for that key. The round clock and an open check stay on the device.
+- `"guess": true` on a check says on the result page that the pass mark is our own target.
 
 ## Check
 
