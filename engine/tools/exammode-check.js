@@ -91,7 +91,7 @@ files.forEach((f) => {
   if (U.id + ".json" !== f) err(f, "id must match the file name");
   ["title", "big"].forEach((k) => { if (!isS(U[k])) err(f, k + " is missing"); });
   Object.keys(U.art || {}).forEach((k) => { const s = U.art[k]; if (!/^<svg[^>]*viewBox=/.test(s)) err(f, "art " + k + " must be an svg with a viewBox"); if (/<script|href=|url\(|on\w+=|#[0-9a-f]{3,6}\b/i.test(s)) err(f, "art " + k + ": no scripts, links or fixed colours"); });
-  const Ls = U.lessons || []; if (Ls.length < 2 || Ls.length > 7) err(f, "needs 2 to 7 lessons"); if (!uniq(Ls.map((l) => l.id))) err(f, "lesson ids repeat");
+  const Ls = U.lessons || []; if (Ls.length < 2 || Ls.length > 11) err(f, "needs 2 to 11 lessons"); if (!uniq(Ls.map((l) => l.id))) err(f, "lesson ids repeat");
   if (!Ls.length || !Ls[Ls.length - 1].check) err(f, 'the last lesson needs "check": true');
   const extra = [];
   Ls.forEach((l) => {
