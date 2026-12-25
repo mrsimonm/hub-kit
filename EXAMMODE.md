@@ -79,6 +79,30 @@ Drawings are inline SVG in `art`: use single quotes inside, `viewBox`, no script
 (`var(--ink)`, `var(--mute)`, `var(--line)`, `var(--card)`, `var(--soft)`, `var(--acc)`, `var(--acc-soft)`, `var(--teach)`, `var(--teach-soft)`,
 `var(--trap)`, `var(--trap-soft)`, `var(--ok)`, `var(--ok-soft)`, `var(--ana)`, `var(--ana-soft)`), so they work in light and dark. For `label`, never write the answers in the drawing.
 
+## Exam prep (the study path)
+
+With `fast` in `index.json`, Exam mode opens as **Exam prep**: one continuous path with a single Continue button, plus Words, Mistakes, Memorise and
+"Am I ready?". It adds no facts: everything points to lessons and items that exist. Lessons keep their normal keys, so progress counts in both views.
+With `password` the path only opens on a device where it was typed once (`localStorage` `hubKit.examprep` = `1`, shared by all subjects and by
+study-hub `prep/`); everybody else keeps the map. It is a door sign, not protection. Remove `password` to open it for all.
+
+    "fast": {
+      "password": "exam",
+      "note": "How the lessons were picked, shown above the whole path",
+      "chapters": [{ "id": "cell", "title": "The cell", "steps": [["u01-l1", "Why it is in the path"], ["u01-l2", "The teacher: learn this", 1]],
+                     "link": { "id": "rocks", "title": "...", "href": "https://...", "text": "..." } }],
+      "memo": [{ "id": "div", "title": "Cell division", "from": ["u05-l1-1"] }],
+      "checks": [{ "id": "final", "title": "Biology exam", "n": 24, "pass": 60, "min": 10, "units": ["u01"], "kinds": ["pick", "pair", "odd", "lie", "next"], "real": "What we know about the real exam" }]
+    }
+
+- `steps`: lesson, reason, and `1` when the reason is a teacher's hint. Never a unit check (it asks about lessons the path leaves out). Keep the reason honest and short.
+- After each part comes a mixed round by itself. Chapter ids are saved as progress (`xm-mix-<id>`): never rename them.
+- `memo.from`: `unit-lesson-item number` (from 0) of an `order`, a `match`, or a card with `pts`.
+- `checks`: `min` only when the real time limit is known, and `real` says what is known and what is our own target. `tick: true` uses the tick-all questions (`fast.tick`: file and lecture to unit). `weekly` adds the points from weekly tests.
+- `tickTry`: a few tick-all questions after each part. `skipWords`: vocabulary groups to leave out. `memoLinks`: links under Memorise.
+- Words come from the vocabulary of the lessons; a subject without one uses the names on the cards.
+- Words, mistakes, check results and the round clock are kept on the device (`<key>.exammode.local`). Only finished steps go to the cloud.
+
 ## Check
 
     node ~/Projects/hub-kit/engine/tools/exammode-check.js ~/Projects/<subject>-hub/courses/<course>/exammode [u01.json ...]
