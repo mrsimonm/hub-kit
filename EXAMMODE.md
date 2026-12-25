@@ -14,8 +14,8 @@ Optional in index.json: `mock` (`n` questions, `pass` in %, `note` shown instead
 1. **From zero.** Assume the student knows nothing. Explain a new word on the card where it first appears.
 2. **Tiny cards.** One fact per card, or up to three contrasting one-liners when the next activity sorts or matches them. At most about 45 words.
 3. **Never two cards in a row.** Every card is followed at once by an activity that uses exactly that fact. An activity never needs something no card has taught yet (in this unit or an earlier one).
-4. **Small wins.** A lesson is 4 to 9 items and takes 2 to 3 minutes. A unit is 3 to 5 lessons.
-5. **Mix the activities.** Prefer sort, order, match, fill, lie and label. Use `pick` at most about once per lesson. Look-alikes belong in one sort or match, because contrast is what makes them stick.
+4. **Small wins.** A lesson is 4 to 9 items and takes 2 to 3 minutes. A unit is 3 to 5 lessons. Later extras go in as new lessons just before the unit check (at most 11 lessons in all).
+5. **Mix the activities.** Prefer sort, order, match, fill, lie and label. Use `pick` at most about once per lesson. The one exception is an "Exam-style" lesson (id `mc`), which copies a real pick 1 of 4 test. Look-alikes belong in one sort or match, because contrast is what makes them stick.
 6. **Recall at the end.** The last lesson of a unit has `"check": true`, no cards, mixes the whole unit and has at least 3 `type` items.
 7. **Pass, not perfection.** Only what is most likely tested. Skip anything marked "not tested", "don't memorise", "extra", and course admin.
 8. **Only the course material.** Every fact comes from the slides, notes or lessons of that course. Never invent. If a source is unclear, leave the fact out. Give the source in the lesson's `src`.
